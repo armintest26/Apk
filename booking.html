@@ -386,6 +386,32 @@
     return !!c && Array.isArray(c.services) && Array.isArray(c.staff) && typeof c.today === 'string';
   }
 
+  function applyConfig(c, fresh) {
+    const svc = $('service').value, stf = $('staff').value;
+    $('service').innerHTML = '';
+    while ($('staff').length > 1) $('staff').remove(1);
+    c.services.forEach(s => $('service').add(new Option(s.name + (+s.price ? ' — ' + (+s.price).toLocaleString('en-US') + ' ج.م' : ''), s.name)));
+    c.staff.forEach(s => $('staff').add(new Option(s, s)));
+    if ([...$('service').options].some(o => o.value === svc)) $('service').value = svc;
+    if ([...$('staff').options].some(o => o.value === stf)) $('staff').value = stf;
+    prodList = c.products || [];
+    if (prodList.length) {
+      $('prodBox').style.display = 'grid';
+      if (!$('prods').innerHTML) {
+        $('prods').innerHTML = prodList.map((p, idx) => `<label class="prod"><input type="checkbox" value="${idx}">${p.image ? `<img class="pimg" src="${escH(p.image)}" alt="" loading="lazy">` : ''}<span>${escH(p.name)}</span><small>${(+p.price || 0).toLocaleString('en-US')} ج.م</small></label>`).join('');
+        $('prods').onchange = updTotal;
+      }
+    }
+    offers = c.offers || [];
+    renderOffers();
+    if (fresh && !cur.y) {
+      const t = c.today.split('-').map(Number);
+      cur = { y: t[0], m: t[1] };
+      selDate = c.today;
+      loadMonth();
+    }
+  }
+
   let cached = null;
   try {
     const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
