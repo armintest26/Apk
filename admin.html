@@ -1813,13 +1813,17 @@ if ('serviceWorker' in navigator) {
   let lastPollErr = 0;
 
   window.startPolling = function () {
-    since = Date.now() - 60000;
+    // نقطة البداية من أحدث حجز عند السيرفر (created) مش من ساعة الموبايل، عشان فرق الساعة ما يضيعش حجز
+    const latest = Math.max(0, ...DB.appts.map(a => Number(a.created) || 0));
+    since = latest || Date.now() - 60000;
     // أول ما اللوحة تفتح: نتأكد إن السيرفر محدّث وإن الإيميل متظبط
     jsonp({ action: 'status', key: ADMIN_KEY }).then(s => {
       if (s.version !== SERVER_VERSION) toast('نسخة السيرفر قديمة (' + (s.version || 'غير معروفة') + ')، حدّثي Code.gs ونشّري New version');
       else if (!s.adminEmailSet) toast('إيميل الإشعارات مش متظبط في Script Properties (ADMIN_EMAIL)');
     }).catch(err => toast('السيرفر مش بيرد: ' + err.message));
     setInterval(poll, (CFG.POLL_SECONDS || 15) * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+    window.addEventListener('online', poll);
   };
 })();
 </script>
