@@ -422,6 +422,14 @@
     try { localStorage.removeItem(CFG_KEY); } catch (_) {}
   }
   if (cached) applyConfig(cached, false);
+  if (cached && cached.today && !cur.y) {
+    const t = cached.today.split('-').map(Number);
+    cur = { y: t[0], m: t[1] };
+    selDate = cached.today;
+    loadMonth();
+  } else if (!cached) {
+    $('cal').innerHTML = '<div class="ttl">جاري التحميل...</div>';
+  }
 
   function loadConfig() {
     api({ action: 'config' })
@@ -429,6 +437,7 @@
         if (!isValidCfg(c)) throw new Error('بيانات الإعدادات اللي جت من السيرفر ناقصة');
         try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {}
         applyConfig(c, true);
+        if (cur.y && monthKey() !== lastMonthKey) loadMonth();
         $('msg').textContent = '';
       })
       .catch(e => {
@@ -460,21 +469,61 @@
     loadSlots();
   };
 
+  // ===== الشهور: بنعرض آخر نسخة محفوظة فوراً، وبعدين بنحدّث من السيرفر =====
+  const MONTH_CACHE_KEY = 'beauty_month_v1';
+  let monthReq = 0, lastMonthKey = '';
+
+  function monthKey() {
+    return [$('service').value, $('staff').value, cur.y, cur.m, editing ? editing.id : ''].join('|');
+  }
+  function readMonthCache() {
+    try { return JSON.parse(localStorage.getItem(MONTH_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeMonthCache(key, days) {
+    try {
+      const all = readMonthCache();
+      all[key] = { t: Date.now(), days: days };
+      const keys = Object.keys(all);
+      if (keys.length > 30) keys.slice(0, keys.length - 30).forEach(k => delete all[k]);
+      localStorage.setItem(MONTH_CACHE_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  function applyMonth(days) {
+    const prevDay = selDate;
+    const prevAvail = avail[selDate];
+    avail = days || {};
+    const monthPrefix = cur.y + '-' + pad(cur.m);
+    if (!selDate || !selDate.startsWith(monthPrefix) || !avail[selDate]) {
+      const first = Object.keys(avail).find(d => avail[d] > 0);
+      selDate = first || null;
+    }
+    drawCal();
+    // ما نعيدش تحميل الأوقات لو اليوم نفسه ولسه متاح بنفس العدد (عشان ما نمسحش اختيار العميلة)
+    if (selDate !== prevDay || avail[selDate] !== prevAvail) loadSlots();
+  }
+
   function loadMonth() {
     $('mtitle').textContent = MONTHS[cur.m - 1] + ' ' + cur.y;
-    $('cal').innerHTML = '<div class="ttl">جاري التحميل...</div>';
+    const key = monthKey();
+    lastMonthKey = key;
+    const req = ++monthReq;
+    const hit = readMonthCache()[key];
+    if (hit && hit.days) {
+      applyMonth(hit.days);
+    } else {
+      $('cal').innerHTML = '<div class="ttl">جاري التحميل...</div>';
+    }
     api({ action: 'month', y: cur.y, m: cur.m, service: $('service').value, staff: $('staff').value, exclude: editing ? editing.id : '' })
       .then(r => {
-        avail = r.days;
-        const monthPrefix = cur.y + '-' + pad(cur.m);
-        if (!selDate || !selDate.startsWith(monthPrefix) || !avail[selDate]) {
-          const first = Object.keys(avail).find(d => avail[d] > 0);
-          selDate = first || null;
-        }
-        drawCal();
-        loadSlots();
+        if (req !== monthReq) return;     // في طلب أحدث، نتجاهل ده
+        writeMonthCache(key, r.days);
+        applyMonth(r.days);
       })
-      .catch(e => showError(e, loadMonth));
+      .catch(e => {
+        if (req !== monthReq) return;
+        if (!hit) showError(e, loadMonth);
+      });
   }
 
   function drawCal() {
