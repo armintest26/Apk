@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2b1a22">
 <meta name="author" content="RDOC">
 <meta name="copyright" content="RDOC">
-<title>اسم الصالون — الرئيسية</title>
+<title>الرئيسية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
     --rose:#b94a73; --plum:#9c3a5f; --sand:#f4e6d8; --gold:#d9a25f;
     --grad:linear-gradient(135deg,#b94a73,#9c3a5f);
   }
+  [hidden]{display:none!important}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{font-family:Tajawal,Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;line-height:1.5}
@@ -24,7 +25,6 @@
   button{font-family:inherit;cursor:pointer;border:0}
   img{max-width:100%;display:block}
 
-  /* ===== Nav ===== */
   nav{position:fixed;top:0;left:0;right:0;z-index:20;transition:background .3s,box-shadow .3s,padding .3s;padding:18px 0}
   nav.scrolled{background:rgba(255,250,247,.92);backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(43,26,34,.07);padding:12px 0}
   .nav-in{max-width:1080px;margin:0 auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -37,7 +37,6 @@
   .btn-sm:hover{transform:translateY(-2px)}
   nav.scrolled .btn-sm{background:var(--grad);color:#fff}
 
-  /* ===== Hero ===== */
   .hero{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;color:#fff;padding:120px 22px 90px;overflow:hidden;
     background:
       radial-gradient(600px 400px at 85% 15%,rgba(217,162,95,.35),transparent 70%),
@@ -68,7 +67,6 @@
   .sec-h h2{font-size:clamp(30px,4.5vw,44px);font-weight:900;margin-top:8px;line-height:1.2}
   .sec-h p{color:var(--ink-2);margin-top:12px;font-size:17px}
 
-  /* ===== Services ===== */
   .filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:34px}
   .filter{background:#fff;color:var(--ink-2);border:1px solid var(--line);padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;transition:.25s}
   .filter.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -81,16 +79,13 @@
   .svc p{color:var(--ink-2);font-size:15px}
   .svc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:14px;color:var(--mut)}
   .svc-foot strong{font-size:22px;color:var(--plum);font-weight:900}
-  .svc .tag{position:absolute;top:18px;left:18px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
 
-  /* ===== Offers band ===== */
   .band{background:var(--grad);color:#fff;text-align:center;padding:70px 22px;position:relative;overflow:hidden}
   .band:before{content:"%";position:absolute;font-size:340px;font-weight:900;opacity:.07;right:-20px;top:-110px}
   .band h2{font-size:clamp(28px,4vw,40px);font-weight:900;position:relative}
   .band p{opacity:.9;margin:12px 0 28px;position:relative;font-size:17px}
   .band .btn{background:#fff;color:var(--plum);position:relative}
 
-  /* ===== About + stats ===== */
   .about{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
   .about-visual{aspect-ratio:4/5;border-radius:32px;background:
       radial-gradient(circle at 30% 30%,#f7d9c4,transparent 55%),
@@ -106,7 +101,6 @@
   .stat b{display:block;font-size:32px;font-weight:900;color:var(--plum);font-variant-numeric:tabular-nums}
   .stat small{font-size:13px;color:var(--mut);font-weight:700}
 
-  /* ===== Team ===== */
   .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}
   .member{text-align:center;background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px 18px;transition:transform .3s}
   .member:hover{transform:translateY(-5px)}
@@ -114,7 +108,6 @@
   .member h4{font-size:18px;font-weight:800}
   .member span{font-size:14px;color:var(--mut)}
 
-  /* ===== Testimonials ===== */
   .quotes{position:relative;min-height:190px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:40px 36px;text-align:center}
   .quote{position:absolute;inset:0;padding:40px 36px;display:grid;place-content:center;gap:16px;opacity:0;transform:translateY(12px);transition:.6s;pointer-events:none}
   .quote.on{opacity:1;transform:none;pointer-events:auto}
@@ -124,7 +117,6 @@
   .qdots button{width:9px;height:9px;border-radius:999px;background:#e5d4dc;padding:0;transition:.3s}
   .qdots button.on{width:26px;background:var(--rose)}
 
-  /* ===== Visit ===== */
   .visit{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .box{background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px}
   .box h3{font-size:20px;font-weight:900;margin-bottom:18px}
@@ -136,13 +128,11 @@
   .contact a,.contact div{display:flex;align-items:center;gap:12px}
   .ci{width:42px;height:42px;border-radius:14px;background:var(--sand);display:grid;place-items:center;font-size:18px;flex:0 0 auto}
 
-  /* ===== Footer ===== */
   footer{background:var(--ink);color:#d9cbd1;padding:50px 22px 36px;text-align:center}
   footer .logo{color:#fff;font-size:24px;margin-bottom:10px;display:inline-block}
   footer p{font-size:14px;opacity:.8}
   footer .credit{margin-top:26px;font-size:12px;opacity:.5}
 
-  /* Reveal */
   .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
   .rv.in{opacity:1;transform:none}
 
@@ -164,125 +154,91 @@
 
 <nav id="nav">
   <div class="nav-in">
-    <a href="#" class="logo">اسم الصالون</a>
+    <a href="#" class="logo" data-brand></a>
     <div class="nav-links">
-      <a href="#services">الخدمات</a>
-      <a href="#about">عنّا</a>
-      <a href="#team">الفريق</a>
-      <a href="#visit">الزيارة</a>
+      <a href="#services" data-sec="services">الخدمات</a>
+      <a href="#about" data-sec="about">عنّا</a>
+      <a href="#team" data-sec="team">الفريق</a>
+      <a href="#visit" data-sec="visit">الزيارة</a>
     </div>
-    <a href="booking.html" class="btn-sm">احجزي الآن</a>
+    <a href="booking.html" class="btn-sm" id="navBtn"></a>
   </div>
 </nav>
 
-<!-- ===== Hero ===== -->
 <header class="hero">
   <div class="hero-in">
-    <span class="eyebrow">تجميل · عناية · استرخاء</span>
-    <h1>خلّي <span>جمالك</span><br>في أيد أمينة</h1>
-    <p>جلسات مريحة، خبيرات متخصصات، ونتيجة تفرح قلبك من أول زيارة.</p>
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1 id="heroTitle"></h1>
+    <p id="heroText"></p>
     <div class="hero-cta">
-      <a href="booking.html" class="btn gold">احجزي موعدك</a>
-      <a href="#services" class="btn ghost">شوفي الخدمات</a>
+      <a href="booking.html" class="btn gold" id="heroBtn"></a>
+      <a href="#services" class="btn ghost" id="heroBtn2"></a>
     </div>
     <div class="open-badge"><span class="dot" id="openDot"></span><span id="openTxt">—</span></div>
   </div>
   <div class="scroll-hint">اسحبي لتحت</div>
 </header>
 
-<!-- ===== Services ===== -->
 <section id="services">
   <div class="wrap">
     <div class="sec-h rv">
-      <div class="sec-tag">خدماتنا</div>
-      <h2>كل اللي تحتاجيه في مكان واحد</h2>
-      <p>اختاري الخدمة اللي تناسبك وشوفي الأسعار قبل ما تحجزي</p>
+      <div class="sec-tag" id="servicesTag"></div>
+      <h2 id="servicesTitle"></h2>
+      <p id="servicesText"></p>
     </div>
-    <div class="filters rv" id="filters">
-      <button class="filter on" data-f="all">الكل</button>
-      <button class="filter" data-f="hair">الشعر</button>
-      <button class="filter" data-f="skin">البشرة</button>
-      <button class="filter" data-f="nails">الأظافر</button>
-      <button class="filter" data-f="spa">سبا واسترخاء</button>
-    </div>
-    <div class="services" id="services-list">
-      <article class="svc rv" data-c="hair"><div class="svc-ic">💇‍♀️</div><h3>قص وتنسيق</h3><p>قص يناسب شكل وجهك مع تنسيق بالسيشوار بعد الجلسة.</p><div class="svc-foot"><span>45 دقيقة</span><strong>250 ج</strong></div></article>
-      <article class="svc rv" data-c="hair"><span class="tag">الأكثر طلباً</span><div class="svc-ic">✨</div><h3>صبغة وهايلايت</h3><p>ألوان متناسقة مع بشرتك، ومنتجات بتحافظ على صحة الشعر.</p><div class="svc-foot"><span>120 دقيقة</span><strong>650 ج</strong></div></article>
-      <article class="svc rv" data-c="hair"><div class="svc-ic">🧴</div><h3>كيراتين وتمليس</h3><p>شعر ناعم ولامع لمدة أطول مع علاج عميق للتلف.</p><div class="svc-foot"><span>150 دقيقة</span><strong>900 ج</strong></div></article>
-      <article class="svc rv" data-c="skin"><div class="svc-ic">🌿</div><h3>تنظيف بشرة عميق</h3><p>تنظيف ومقشر ومرطب يناسب نوع بشرتك بالكامل.</p><div class="svc-foot"><span>60 دقيقة</span><strong>400 ج</strong></div></article>
-      <article class="svc rv" data-c="skin"><div class="svc-ic">💧</div><h3>فيشيال مرطب</h3><p>جلسة ترطيب مكثفة تعطيكي نضارة فورية.</p><div class="svc-foot"><span>45 دقيقة</span><strong>350 ج</strong></div></article>
-      <article class="svc rv" data-c="nails"><div class="svc-ic">💅</div><h3>مانيكير وبيدكير</h3><p>عناية كاملة للأيدين والقدمين مع الطلاء المختار.</p><div class="svc-foot"><span>60 دقيقة</span><strong>200 ج</strong></div></article>
-      <article class="svc rv" data-c="spa"><div class="svc-ic">🕯️</div><h3>مساج استرخاء</h3><p>جلسة هادية بزيوت طبيعية تريّح جسمك وذهنك.</p><div class="svc-foot"><span>60 دقيقة</span><strong>500 ج</strong></div></article>
-    </div>
+    <div class="filters rv" id="filters"></div>
+    <div class="services" id="services-list"></div>
   </div>
 </section>
 
-<!-- ===== Offer band ===== -->
-<div class="band rv">
-  <h2>عرض الشهر: خصم 15% على أول حجز</h2>
-  <p>لعملائنا الجداد، والعرض سارى لحد آخر الشهر</p>
-  <a href="booking.html" class="btn">احجزي بالعرض</a>
+<div class="band rv" id="offerBand">
+  <h2 id="offerTitle"></h2>
+  <p id="offerText"></p>
+  <a href="booking.html" class="btn" id="offerBtn"></a>
 </div>
 
-<!-- ===== About ===== -->
 <section id="about">
   <div class="wrap about">
     <div class="about-visual rv">
       <span>🌸</span>
-      <div class="float f1">منتجات أصلية 100%</div>
-      <div class="float f2">تعقيم ونظافة كاملة</div>
+      <div class="float f1" id="float1"></div>
+      <div class="float f2" id="float2"></div>
     </div>
     <div class="rv">
-      <div class="sec-tag">عنّا</div>
-      <h2>صالون بيتعامل معاكي كأنك أولويتنا</h2>
-      <p>من أول ما تدخلي لحد ما تخرجي، إحنا بنهتم بالتفاصيل. فريقنا متدرّب باستمرار، ونختار منتجات بتناسب كل نوع بشرة وشعر.</p>
-      <div class="stats">
-        <div class="stat"><b data-count="8">0</b><small>سنين خبرة</small></div>
-        <div class="stat"><b data-count="5000">0</b><small>عميلة سعيدة</small></div>
-        <div class="stat"><b data-count="12">0</b><small>خبيرة متخصصة</small></div>
-      </div>
+      <div class="sec-tag" id="aboutTag"></div>
+      <h2 id="aboutTitle"></h2>
+      <p id="aboutText"></p>
+      <div class="stats" id="stats"></div>
     </div>
   </div>
 </section>
 
-<!-- ===== Team ===== -->
 <section id="team" style="padding-top:20px">
   <div class="wrap">
     <div class="sec-h rv">
-      <div class="sec-tag">فريقنا</div>
-      <h2>خبيرات بيحبوا شغلهم</h2>
+      <div class="sec-tag" id="teamTag"></div>
+      <h2 id="teamTitle"></h2>
     </div>
-    <div class="team">
-      <div class="member rv"><div class="avatar">م</div><h4>منى علي</h4><span>خبيرة شعر</span></div>
-      <div class="member rv"><div class="avatar">ن</div><h4>نور حسن</h4><span>أخصائية بشرة</span></div>
-      <div class="member rv"><div class="avatar">س</div><h4>سارة محمد</h4><span>خبيرة أظافر</span></div>
-      <div class="member rv"><div class="avatar">ه</div><h4>هدى إبراهيم</h4><span>معالجة مساج</span></div>
-    </div>
+    <div class="team" id="team-list"></div>
   </div>
 </section>
 
-<!-- ===== Testimonials ===== -->
-<section>
+<section id="quotesSec">
   <div class="wrap">
     <div class="sec-h rv">
-      <div class="sec-tag">آراء عملائنا</div>
-      <h2>كلامهم أحسن إعلان</h2>
+      <div class="sec-tag" id="quotesTag"></div>
+      <h2 id="quotesTitle"></h2>
     </div>
-    <div class="quotes rv" id="quotes">
-      <div class="quote on"><p>"من أول زيارة حسيت إني في مكان مريح ومحترم، والنتيجة فاقت توقعاتي."</p><small>— ريم، عميلة من 2023</small></div>
-      <div class="quote"><p>"أحلى جلسة كيراتين جربتها، والبنات شرحولي كل حاجة بالتفصيل."</p><small>— دينا، عميلة دائمة</small></div>
-      <div class="quote"><p>"الحجز أونلاين سهل جداً، ومواعيدهم بتتظبط بالدقيقة."</p><small>— أسماء، عميلة جديدة</small></div>
-    </div>
+    <div class="quotes rv" id="quotes"></div>
     <div class="qdots" id="qdots"></div>
   </div>
 </section>
 
-<!-- ===== Visit ===== -->
 <section id="visit" style="padding-top:20px">
   <div class="wrap">
     <div class="sec-h rv">
-      <div class="sec-tag">زورينا</div>
-      <h2>هنستناكي</h2>
+      <div class="sec-tag" id="visitTag"></div>
+      <h2 id="visitTitle"></h2>
     </div>
     <div class="visit">
       <div class="box rv">
@@ -291,105 +247,341 @@
       </div>
       <div class="box rv">
         <h3>تواصلي معانا</h3>
-        <div class="contact">
-          <a href="tel:+201000000000"><span class="ci">📞</span>01000000000</a>
-          <a href="https://wa.me/201000000000" target="_blank" rel="noopener"><span class="ci">💬</span>واتساب</a>
-          <a href="https://maps.google.com/?q=Salon+Name" target="_blank" rel="noopener"><span class="ci">📍</span>العنوان على الخريطة</a>
-          <div><span class="ci">🏷️</span>احجزي أونلاين من الموقع</div>
-        </div>
+        <div class="contact" id="contact"></div>
       </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <a href="#" class="logo">اسم الصالون</a>
-  <p>خليكي جميلة وبراحتك</p>
+  <a href="#" class="logo" data-brand></a>
+  <p id="footerText"></p>
   <p class="credit">حقوق الملكية © RDOC — جميع الحقوق محفوظة</p>
 </footer>
 
+<script src="config.js"></script>
 <script>
-/* ===== إعدادات الصالون — عدّليها هنا ===== */
-const HOURS = [
-  { d: 'السبت',   h: '10:00 ص – 10:00 م' },
-  { d: 'الأحد',   h: '10:00 ص – 10:00 م' },
-  { d: 'الاثنين', h: '10:00 ص – 10:00 م' },
-  { d: 'الثلاثاء',h: '10:00 ص – 10:00 م' },
-  { d: 'الأربعاء',h: '10:00 ص – 10:00 م' },
-  { d: 'الخميس',  h: '10:00 ص – 10:00 م' },
-  { d: 'الجمعة',  h: 'مغلق' }
-];
-const OPEN_FROM = 10, OPEN_TO = 22;   // بالساعة، 24 ساعة
-const CLOSED_DAY = 5;                 // 0 = الأحد ... 5 = الجمعة
+/* ===== النصوص الأساسية ===== 
+   أي حاجة بتتعدّل من لوحة الإدارة (تبويب "الموقع الإلكتروني") بتتغيّر هنا تلقائياً.
+   الخانات الفاضية في لوحة الإدارة بتستخدم النص الأساسي اللي هنا. */
+const DEFAULTS = {
+  brand: 'اسم الصالون',
+  navBtn: 'احجزي الآن',
+  eyebrow: 'تجميل · عناية · استرخاء',
+  heroTitle: 'خلّي جمالك في أيد أمينة',
+  heroAccent: 'جمالك',
+  heroText: 'جلسات مريحة، خبيرات متخصصات، ونتيجة تفرح قلبك من أول زيارة.',
+  heroBtn: 'احجزي موعدك',
+  heroBtn2: 'شوفي الخدمات',
+  showServices: 'نعم',
+  servicesTag: 'خدماتنا',
+  servicesTitle: 'كل اللي تحتاجيه في مكان واحد',
+  servicesText: 'اختاري الخدمة اللي تناسبك وشوفي الأسعار قبل ما تحجزي',
+  serviceDetails: 'قص وتنسيق | 💇‍♀️ | الشعر | قص يناسب شكل وجهك مع تنسيق بالسيشوار بعد الجلسة.\n' +
+    'صبغة وهايلايت | ✨ | الشعر | ألوان متناسقة مع بشرتك، ومنتجات بتحافظ على صحة الشعر.\n' +
+    'كيراتين وتمليس | 🧴 | الشعر | شعر ناعم ولامع لمدة أطول مع علاج عميق للتلف.\n' +
+    'تنظيف بشرة عميق | 🌿 | البشرة | تنظيف ومقشر ومرطب يناسب نوع بشرتك بالكامل.\n' +
+    'فيشيال مرطب | 💧 | البشرة | جلسة ترطيب مكثفة تعطيكي نضارة فورية.\n' +
+    'مانيكير وبيدكير | 💅 | الأظافر | عناية كاملة للأيدين والقدمين مع الطلاء المختار.\n' +
+    'مساج استرخاء | 🕯️ | سبا واسترخاء | جلسة هادية بزيوت طبيعية تريّح جسمك وذهنك.',
+  showOffer: 'نعم',
+  offerTitle: 'عرض الشهر: خصم 15% على أول حجز',
+  offerText: 'لعملائنا الجداد، والعرض سارى لحد آخر الشهر',
+  offerBtn: 'احجزي بالعرض',
+  showAbout: 'نعم',
+  aboutTag: 'عنّا',
+  aboutTitle: 'صالون بيتعامل معاكي كأنك أولويتنا',
+  aboutText: 'من أول ما تدخلي لحد ما تخرجي، إحنا بنهتم بالتفاصيل. فريقنا متدرّب باستمرار، ونختار منتجات بتناسب كل نوع بشرة وشعر.',
+  float1: 'منتجات أصلية 100%',
+  float2: 'تعقيم ونظافة كاملة',
+  stats: '8 | سنين خبرة\n5000 | عميلة سعيدة\n12 | خبيرة متخصصة',
+  showTeam: 'نعم',
+  teamTag: 'فريقنا',
+  teamTitle: 'خبيرات بيحبوا شغلهم',
+  team: 'منى علي | خبيرة شعر | م\nنور حسن | أخصائية بشرة | ن\nسارة محمد | خبيرة أظافر | س\nهدى إبراهيم | معالجة مساج | ه',
+  showQuotes: 'نعم',
+  quotesTag: 'آراء عملائنا',
+  quotesTitle: 'كلامهم أحسن إعلان',
+  quotes: 'من أول زيارة حسيت إني في مكان مريح ومحترم، والنتيجة فاقت توقعاتي. | — ريم، عميلة من 2023\n' +
+    'أحلى جلسة كيراتين جربتها، والبنات شرحولي كل حاجة بالتفصيل. | — دينا، عميلة دائمة\n' +
+    'الحجز أونلاين سهل جداً، ومواعيدهم بتتظبط بالدقيقة. | — أسماء، عميلة جديدة',
+  showVisit: 'نعم',
+  visitTag: 'زورينا',
+  visitTitle: 'هنستناكي',
+  hours: 'السبت | 10:00 ص – 10:00 م\nالأحد | 10:00 ص – 10:00 م\nالاثنين | 10:00 ص – 10:00 م\nالثلاثاء | 10:00 ص – 10:00 م\nالأربعاء | 10:00 ص – 10:00 م\nالخميس | 10:00 ص – 10:00 م\nالجمعة | مغلق',
+  phone: '01000000000',
+  whatsapp: '201000000000',
+  mapUrl: 'https://maps.google.com/?q=Salon+Name',
+  visitNote: 'احجزي أونلاين من الموقع',
+  footerText: 'خليكي جميلة وبراحتك'
+};
+const DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 
-/* ===== Nav scroll state ===== */
-const nav = document.getElementById('nav');
-addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40), { passive: true });
+/* ===== أدوات ===== */
+const val = (site, k) => (site[k] && String(site[k]).trim()) || DEFAULTS[k];
+const isOn = (site, k) => val(site, k) !== 'لا';
+const rows = (txt) => String(txt || '').split('\n').map(l => l.trim()).filter(Boolean)
+  .map(l => l.split('|').map(s => s.trim()));
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const toMin = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const setText = (id, t) => { document.getElementById(id).textContent = t; };
+const setHidden = (id, hide) => { document.getElementById(id).hidden = hide; };
 
-/* ===== Filters ===== */
-const filters = document.querySelectorAll('.filter');
-const cards = document.querySelectorAll('.svc');
-filters.forEach(btn => btn.addEventListener('click', () => {
-  filters.forEach(b => b.classList.toggle('on', b === btn));
-  const f = btn.dataset.f;
-  cards.forEach(c => c.classList.toggle('hide', f !== 'all' && c.dataset.c !== f));
-}));
-
-/* ===== Open now ===== */
-function updOpen() {
-  const now = new Date();
-  const isOpen = now.getDay() !== CLOSED_DAY && now.getHours() >= OPEN_FROM && now.getHours() < OPEN_TO;
-  document.getElementById('openDot').classList.toggle('closed', !isOpen);
-  document.getElementById('openTxt').textContent = isOpen
-    ? 'مفتوح الآن — احجزي موعدك'
-    : 'مغلق الآن — احجزي الآن';
+function jsonp(params) {
+  return new Promise((resolve, reject) => {
+    const cb = 'cb_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const q = new URLSearchParams({ ...params, callback: cb });
+    const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+    const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 15000);
+    window[cb] = d => { done(); resolve(d); };
+    s.onerror = () => { done(); reject(new Error('network')); };
+    s.src = window.APP_CONFIG.API_URL + '?' + q.toString();
+    document.head.appendChild(s);
+  });
 }
-updOpen(); setInterval(updOpen, 60000);
 
-/* ===== Hours table (highlight today) ===== */
-const todayIdx = new Date().getDay();
-const dayOrder = [6, 0, 1, 2, 3, 4, 5];
-document.getElementById('hours').innerHTML = HOURS.map((x, i) =>
-  `<div class="${i === todayIdx || (todayIdx === 6 && i === 0) ? 'today' : ''}"><span>${x.d}</span><span>${x.h}</span></div>`
-).join('');
-
-/* ===== Testimonials carousel ===== */
-const quotes = [...document.querySelectorAll('.quote')];
-const qdots = document.getElementById('qdots');
-quotes.forEach((_, i) => {
-  const b = document.createElement('button');
-  b.setAttribute('aria-label', 'رأي ' + (i + 1));
-  if (i === 0) b.classList.add('on');
-  b.onclick = () => show(i);
-  qdots.appendChild(b);
-});
-let qi = 0;
-function show(i) {
-  qi = i;
-  quotes.forEach((q, j) => q.classList.toggle('on', j === i));
-  [...qdots.children].forEach((d, j) => d.classList.toggle('on', j === i));
-}
-setInterval(() => show((qi + 1) % quotes.length), 5000);
-
-/* ===== Count-up stats ===== */
+/* ===== Observers ===== */
 const countIo = new IntersectionObserver(entries => entries.forEach(en => {
   if (!en.isIntersecting) return;
-  const el = en.target, end = +el.dataset.count, t0 = performance.now(), dur = 1400;
+  const node = en.target, end = +node.dataset.count, t0 = performance.now(), dur = 1400;
   const step = now => {
     const p = Math.min((now - t0) / dur, 1);
-    el.textContent = Math.floor(end * (1 - Math.pow(1 - p, 3))).toLocaleString('ar-EG');
+    node.textContent = Math.floor(end * (1 - Math.pow(1 - p, 3))).toLocaleString('ar-EG');
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-  countIo.unobserve(el);
+  countIo.unobserve(node);
 }), { threshold: .6 });
-document.querySelectorAll('[data-count]').forEach(el => countIo.observe(el));
-
-/* ===== Reveal on scroll ===== */
 const rvIo = new IntersectionObserver(entries => entries.forEach(en => {
   if (en.isIntersecting) { en.target.classList.add('in'); rvIo.unobserve(en.target); }
 }), { threshold: .12 });
-document.querySelectorAll('.rv').forEach(el => rvIo.observe(el));
+function observeAll() {
+  document.querySelectorAll('[data-count]').forEach(n => countIo.observe(n));
+  document.querySelectorAll('.rv:not(.in)').forEach(n => rvIo.observe(n));
+}
+
+/* ===== Nav scroll ===== */
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40), { passive: true });
+
+/* ===== Renderers ===== */
+function setAccentTitle(node, title, accent) {
+  node.textContent = '';
+  const i = accent ? title.indexOf(accent) : -1;
+  if (i < 0) { node.textContent = title; return; }
+  node.append(title.slice(0, i), el('span', '', accent), title.slice(i + accent.length));
+}
+
+function renderTexts(site) {
+  document.querySelectorAll('[data-brand]').forEach(n => n.textContent = val(site, 'brand'));
+  setText('navBtn', val(site, 'navBtn'));
+  setText('eyebrow', val(site, 'eyebrow'));
+  setAccentTitle(document.getElementById('heroTitle'), val(site, 'heroTitle'), val(site, 'heroAccent'));
+  setText('heroText', val(site, 'heroText'));
+  setText('heroBtn', val(site, 'heroBtn'));
+  setText('heroBtn2', val(site, 'heroBtn2'));
+  setText('servicesTag', val(site, 'servicesTag'));
+  setText('servicesTitle', val(site, 'servicesTitle'));
+  setText('servicesText', val(site, 'servicesText'));
+  setText('offerTitle', val(site, 'offerTitle'));
+  setText('offerText', val(site, 'offerText'));
+  setText('offerBtn', val(site, 'offerBtn'));
+  setText('aboutTag', val(site, 'aboutTag'));
+  setText('aboutTitle', val(site, 'aboutTitle'));
+  setText('aboutText', val(site, 'aboutText'));
+  setText('float1', val(site, 'float1'));
+  setText('float2', val(site, 'float2'));
+  setText('teamTag', val(site, 'teamTag'));
+  setText('teamTitle', val(site, 'teamTitle'));
+  setText('quotesTag', val(site, 'quotesTag'));
+  setText('quotesTitle', val(site, 'quotesTitle'));
+  setText('visitTag', val(site, 'visitTag'));
+  setText('visitTitle', val(site, 'visitTitle'));
+  setText('footerText', val(site, 'footerText'));
+
+  setHidden('services', !isOn(site, 'showServices'));
+  setHidden('offerBand', !isOn(site, 'showOffer'));
+  setHidden('about', !isOn(site, 'showAbout'));
+  setHidden('team', !isOn(site, 'showTeam'));
+  setHidden('quotesSec', !isOn(site, 'showQuotes'));
+  setHidden('visit', !isOn(site, 'showVisit'));
+  document.querySelectorAll('.nav-links a[data-sec]').forEach(a => {
+    const map = { services: 'showServices', about: 'showAbout', team: 'showTeam', visit: 'showVisit' };
+    a.hidden = !isOn(site, map[a.dataset.sec]);
+  });
+}
+
+function renderServices(site, services) {
+  const meta = {};
+  rows(val(site, 'serviceDetails')).forEach(d => {
+    meta[d[0]] = { icon: d[1] || '✨', cat: d[2] || 'أخرى', desc: d[3] || '' };
+  });
+  let items;
+  if (services && services.length) {
+    items = services.map(s => ({ name: s.name, price: s.price, duration: s.duration,
+      icon: '✨', cat: 'أخرى', desc: '', ...(meta[s.name] || {}) }));
+  } else {
+    items = rows(val(site, 'serviceDetails')).map(d => ({ name: d[0], price: null, duration: null,
+      icon: d[1] || '✨', cat: d[2] || 'أخرى', desc: d[3] || '' }));
+  }
+  items = items.filter(i => i.cat !== 'مخفية');
+
+  const list = document.getElementById('services-list');
+  const fbox = document.getElementById('filters');
+  list.textContent = '';
+  fbox.textContent = '';
+
+  const cats = [...new Set(items.map(i => i.cat))];
+  const mkBtn = (label, f) => {
+    const b = el('button', 'filter' + (f === 'all' ? ' on' : ''), label);
+    b.onclick = () => {
+      fbox.querySelectorAll('.filter').forEach(x => x.classList.toggle('on', x === b));
+      list.querySelectorAll('.svc').forEach(c => c.classList.toggle('hide', f !== 'all' && c.dataset.c !== f));
+    };
+    return b;
+  };
+  fbox.append(mkBtn('الكل', 'all'), ...cats.map(c => mkBtn(c, c)));
+  fbox.hidden = cats.length < 2;
+
+  items.forEach(i => {
+    const a = el('article', 'svc rv');
+    a.dataset.c = i.cat;
+    a.append(el('div', 'svc-ic', i.icon), el('h3', '', i.name));
+    if (i.desc) a.append(el('p', '', i.desc));
+    const foot = el('div', 'svc-foot');
+    foot.append(
+      el('span', '', i.duration ? i.duration + ' دقيقة' : ''),
+      el('strong', '', (i.price !== null && i.price !== undefined && i.price !== '') ? i.price + ' ج' : '')
+    );
+    a.append(foot);
+    list.append(a);
+  });
+}
+
+function renderStats(site) {
+  const box = document.getElementById('stats');
+  box.textContent = '';
+  rows(val(site, 'stats')).forEach(r => {
+    const st = el('div', 'stat');
+    const n = Number(r[0]);
+    const b = el('b', '', isNaN(n) ? (r[0] || '') : '0');
+    if (!isNaN(n)) b.dataset.count = n;
+    st.append(b, el('small', '', r[1] || ''));
+    box.append(st);
+  });
+}
+
+function renderTeam(site) {
+  const box = document.getElementById('team-list');
+  box.textContent = '';
+  rows(val(site, 'team')).forEach(r => {
+    const m = el('div', 'member rv');
+    m.append(el('div', 'avatar', r[2] || (r[0] || '?').charAt(0)), el('h4', '', r[0] || ''), el('span', '', r[1] || ''));
+    box.append(m);
+  });
+}
+
+let carTimer = null;
+function renderQuotes(site) {
+  const box = document.getElementById('quotes');
+  const dots = document.getElementById('qdots');
+  box.textContent = '';
+  dots.textContent = '';
+  clearInterval(carTimer);
+  const list = rows(val(site, 'quotes'));
+  list.forEach((r, i) => {
+    const q = el('div', 'quote' + (i === 0 ? ' on' : ''));
+    q.append(el('p', '', r[0] || ''), el('small', '', r[1] || ''));
+    box.append(q);
+    const b = el('button');
+    b.setAttribute('aria-label', 'رأي ' + (i + 1));
+    if (i === 0) b.classList.add('on');
+    b.onclick = () => show(i);
+    dots.append(b);
+  });
+  let qi = 0;
+  function show(i) {
+    qi = i;
+    [...box.children].forEach((q, j) => q.classList.toggle('on', j === i));
+    [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+  }
+  if (list.length > 1) carTimer = setInterval(() => show((qi + 1) % list.length), 5000);
+}
+
+function renderHours(site, todayName) {
+  const box = document.getElementById('hours');
+  box.textContent = '';
+  rows(val(site, 'hours')).forEach(r => {
+    const d = el('div', r[0] === todayName ? 'today' : '');
+    d.append(el('span', '', r[0] || ''), el('span', '', r[1] || ''));
+    box.append(d);
+  });
+}
+
+function renderContact(site) {
+  const box = document.getElementById('contact');
+  box.textContent = '';
+  const phone = val(site, 'phone'), wa = String(val(site, 'whatsapp')).replace(/\D/g, '');
+  const item = (icon, text, href) => {
+    const a = el(href ? 'a' : 'div');
+    if (href) { a.href = href; if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } }
+    a.append(el('span', 'ci', icon), document.createTextNode(text));
+    return a;
+  };
+  box.append(item('📞', phone, 'tel:' + phone.replace(/\s/g, '')));
+  if (wa) box.append(item('💬', 'واتساب', 'https://wa.me/' + wa));
+  box.append(item('📍', 'العنوان على الخريطة', val(site, 'mapUrl')));
+  box.append(item('🏷️', val(site, 'visitNote'), null));
+}
+
+function renderOpenStatus(site, config, todayName) {
+  const hoursRow = rows(val(site, 'hours')).find(r => r[0] === todayName);
+  const closedToday = !hoursRow || /مغلق/.test(hoursRow[1] || '');
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const isOpen = !closedToday && cur >= toMin(config.open) && cur < toMin(config.close);
+  document.getElementById('openDot').classList.toggle('closed', !isOpen);
+  setText('openTxt', isOpen ? 'مفتوح الآن — احجزي موعدك' : 'مغلق الآن — احجزي الآن');
+}
+
+function renderAll(site, services, config) {
+  const todayName = DAYS_AR[new Date().getDay()];
+  renderTexts(site);
+  renderServices(site, services);
+  renderStats(site);
+  renderTeam(site);
+  renderQuotes(site);
+  renderHours(site, todayName);
+  renderContact(site);
+  renderOpenStatus(site, config, todayName);
+  observeAll();
+}
+
+/* ===== Boot ===== */
+let openTimer = null;
+let state = { site: {}, services: [], config: { open: '10:00', close: '21:00' } };
+function paint() {
+  renderAll(state.site, state.services, state.config);
+  clearInterval(openTimer);
+  openTimer = setInterval(() => renderOpenStatus(state.site, state.config, DAYS_AR[new Date().getDay()]), 60000);
+}
+paint();
+if (window.APP_CONFIG && window.APP_CONFIG.API_URL) {
+  jsonp({ action: 'site' }).then(r => {
+    state = {
+      site: r.site || {},
+      services: r.services || [],
+      config: { open: r.open || '10:00', close: r.close || '21:00' }
+    };
+    paint();
+  }).catch(() => { /* لو السيرفر وقع، الموقع بيفضل بالنصوص الأساسية */ });
+}
 </script>
 </body>
 </html>
