@@ -367,27 +367,86 @@ const tabOf = k => TABS[k] || k;
 const ALL_KEYS = [...new Set([...Object.keys(EMPTY), 'archive'])];
 const isArrKey = k => Array.isArray(EMPTY[k]) || k === 'archive';
 
-function jsonp(params) {
+// ===== الاتصال بالسيرفر (قراءة فقط، الكتابة في flush) =====
+const API_TIMEOUT = 20000;
+const API_RETRIES = 2;
+
+function buildApiUrl(params) {
+  const qs = new URLSearchParams();
+  Object.keys(params).forEach(k => {
+    if (params[k] !== undefined && params[k] !== null) qs.append(k, String(params[k]));
+  });
+  return window.APP_CONFIG.API_URL + '?' + qs.toString();
+}
+
+// المحاولة الأساسية: JSONP
+function jsonpOnce(params) {
   return new Promise((resolve, reject) => {
-    if (!window.APP_CONFIG || !window.APP_CONFIG.API_URL) {
-      reject(new Error('رابط السيرفر مش متظبط في config.js'));
-      return;
-    }
     const cb = 'ad_' + Math.random().toString(36).slice(2);
     const s = document.createElement('script');
     let timer = null;
     const done = () => { clearTimeout(timer); window[cb] = () => {}; s.remove(); };
-    window[cb] = d => { done(); d && d.error ? reject(new Error(d.error)) : resolve(d); };
-    s.onerror = () => { done(); reject(new Error('تعذر الوصول للسيرفر، تأكدي من الإنترنت أو من إعدادات نشر السيرفر')); };
-    timer = setTimeout(() => { done(); reject(new Error('السيرفر اتأخر في الرد، جربي تاني')); }, 20000);
-    const qs = new URLSearchParams();
-    Object.keys(params).forEach(k => {
-      if (params[k] !== undefined && params[k] !== null) qs.append(k, String(params[k]));
-    });
-    qs.append('callback', cb);
-    s.src = window.APP_CONFIG.API_URL + '?' + qs.toString();
+    window[cb] = d => {
+      done();
+      if (d && d.error) reject(new Error('SERVER:' + d.error));
+      else resolve(d);
+    };
+    s.onerror = () => { done(); reject(new Error('BLOCKED')); };
+    timer = setTimeout(() => { done(); reject(new Error('TIMEOUT')); }, API_TIMEOUT);
+    s.src = buildApiUrl(params) + '&callback=' + cb;
     document.head.appendChild(s);
   });
+}
+
+// المحاولة البديلة: fetch
+async function fetchOnce(params) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), API_TIMEOUT);
+  try {
+    const res = await fetch(buildApiUrl(params), { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    if (d && d.error) throw new Error('SERVER:' + d.error);
+    return d;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('TIMEOUT');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function friendlyApiError(e) {
+  const msg = e && e.message ? e.message : String(e);
+  if (msg === 'BLOCKED') return new Error('المتصفح بيمنع الاتصال بالسيرفر، جربي تعطلي إضافات الحماية للموقع أو افتحي اللوحة في نافذة تصفح خفي');
+  if (msg === 'TIMEOUT') return new Error('السيرفر اتأخر في الرد، هنحاول تاني');
+  if (msg.startsWith('SERVER:')) return new Error(msg.slice(7));
+  return new Error('تعذر الاتصال بالسيرفر: ' + msg);
+}
+
+async function jsonp(params) {
+  if (!window.APP_CONFIG || !window.APP_CONFIG.API_URL) {
+    throw new Error('رابط السيرفر مش متظبط في config.js');
+  }
+  let lastErr = null;
+  for (let i = 0; i <= API_RETRIES; i++) {
+    try {
+      return await jsonpOnce(params);
+    } catch (e1) {
+      lastErr = e1;
+      if (!/^(BLOCKED|TIMEOUT)$/.test(e1.message)) throw friendlyApiError(e1);
+      if (e1.message === 'BLOCKED') {
+        try {
+          return await fetchOnce(params);
+        } catch (e2) {
+          lastErr = e2;
+          if (e2.message.startsWith('SERVER:')) throw friendlyApiError(e2);
+        }
+      }
+      if (i < API_RETRIES) await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+    }
+  }
+  throw friendlyApiError(lastErr);
 }
 
 function unpack(v) {
@@ -473,30 +532,58 @@ async function checkSaved(ops) {
 
 let syncing = false;
 let retryTimer = null;
+// حفظ التغييرات: POST بدون قراءة الرد، فالنجاح = الطلب خرج بدون خطأ شبكة.
+// لو فشل، بنعيد المحاولة بفترات متزايدة، والتنبيه بيظهر مرة واحدة بس عشان ما يزعجش.
+let flushFails = 0;
+let lastFlushToast = 0;
 async function flush() {
   if (!ADMIN_KEY || syncing) return;
   const { ops, next } = opsFor();
   if (!ops.length) return;
+  if (!window.APP_CONFIG || !window.APP_CONFIG.API_URL) {
+    toast('رابط السيرفر مش متظبط في config.js');
+    return;
+  }
   syncing = true;
   try {
-    // no-cors: الرد مش بيتقري من المتصفح، فالنجاح = الطلب اتبعت بدون خطأ شبكة
     await fetch(window.APP_CONFIG.API_URL, {
       method: 'POST',
       mode: 'no-cors',
       body: JSON.stringify({ key: ADMIN_KEY, ops })
     });
+    flushFails = 0;
     snap = next;
     syncing = false;
     checkSaved(ops);
     if (opsFor().ops.length) flush();
   } catch (e) {
     syncing = false;
-    toast('تعذر الحفظ على الشيت، هنعيد المحاولة');
+    flushFails++;
+    const now = Date.now();
+    if (now - lastFlushToast > 60000) {
+      lastFlushToast = now;
+      toast(navigator.onLine
+        ? 'تعذر الحفظ على الشيت، هنعيد المحاولة. لو المشكلة مستمرة اتأكدي من إضافات الحماية أو السيرفر'
+        : 'مفيش إنترنت، الحفظ هيتعاد أول ما يرجع الاتصال');
+    }
+    const delay = Math.min(5000 * Math.pow(2, flushFails - 1), 60000);
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(flush, 5000);
+    retryTimer = setTimeout(flush, delay);
   }
 }
 function save() { flush(); }
+
+// لما الإنترنت يرجع أو يقطع
+window.addEventListener('online', () => {
+  if (!ADMIN_KEY) return;
+  toast('الاتصال رجع، بنحفظ التغييرات المعلقة');
+  clearTimeout(retryTimer);
+  flushFails = 0;
+  flush();
+});
+window.addEventListener('offline', () => {
+  toast('انقطع الإنترنت، التغييرات محفوظة على الجهاز وهتتبعت أول ما يرجع');
+});
 
 /* ===== Sidebar data ===== */
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 11a3 3 0 100-6"/>',scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5L20 20M8.5 15.5L20 4"/>',bottle:'<rect x="8" y="8" width="8" height="13" rx="2"/><path d="M10 8V4h4v4"/>',staff:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/>',bag:'<path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',chart:'<path d="M3 20h18M6 16l4-5 4 3 6-7"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8zM10 20a2 2 0 004 0"/>',backup:'<path d="M7 18a4 4 0 010-8 6 6 0 0111.5 1.5A4 4 0 0118 18H7z"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',logout:'<path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10"/>'};
