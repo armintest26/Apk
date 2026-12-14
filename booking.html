@@ -309,6 +309,7 @@
   }
 
   let cur = { y: 0, m: 0 }, avail = {}, selDate = null, pick = null, list = [];
+  let monthReq = 0, lastMonthKey = '';   // لازم تتعرّف قبل أول استدعاء لـ loadMonth
   let prodList = [], offers = [], myItems = [];
   let pickedOffer = '';    // اسم العرض اللي العميلة اختارته (لو اختارت)
   let editing = null;      // الحجز اللي بيتعدل (لو فيه)
@@ -471,7 +472,6 @@
 
   // ===== الشهور: بنعرض آخر نسخة محفوظة فوراً، وبعدين بنحدّث من السيرفر =====
   const MONTH_CACHE_KEY = 'beauty_month_v1';
-  let monthReq = 0, lastMonthKey = '';
 
   function monthKey() {
     return [$('service').value, $('staff').value, cur.y, cur.m, editing ? editing.id : ''].join('|');
