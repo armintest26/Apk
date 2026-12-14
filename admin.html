@@ -694,6 +694,155 @@ const FORMS={
  ]}
 };
 
+/* ===== الموقع الإلكتروني: معاينة حية + صفحة تعديل لكل قسم ===== */
+const SITE_SECTIONS=[
+ {key:'header',icon:'🏠',title:'الواجهة الرئيسية والهيدر',desc:'اسم الصالون والعنوان الرئيسي والأزرار',gi:0},
+ {key:'services',icon:'💅',title:'قسم الخدمات',desc:'العنوان والوصف وتفاصيل الخدمات',gi:1,toggle:true},
+ {key:'offer',icon:'🎁',title:'شريط العرض',desc:'العرض الحالي وزر الحجز',gi:2,toggle:true},
+ {key:'about',icon:'🌸',title:'قسم عنّا',desc:'النص والكروت العائمة والأرقام',gi:3,toggle:true},
+ {key:'team',icon:'👩‍⚕️',title:'الفريق',desc:'أسماء وأدوار العضوات',gi:4,toggle:true},
+ {key:'quotes',icon:'💬',title:'آراء العملاء',desc:'آراء وتقييمات العميلات',gi:5,toggle:true},
+ {key:'visit',icon:'📍',title:'الزيارة والتواصل',desc:'مواعيد العمل والتليفون والخريطة',gi:6,toggle:true},
+ {key:'footer',icon:'🔻',title:'الفوتر',desc:'النص أسفل الصفحة',gi:7}
+];
+const PEN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+let siteEditing=null, siteDraft=null, siteDraftT=null;
+
+const siteShown=gi=>{
+  const sw=FORMS.site.groups[gi].fields.find(f=>/^show/.test(f.k));
+  return !sw||(DB.site||{})[sw.k]!=='لا';
+};
+const siteSummary=gi=>FORMS.site.groups[gi].fields.filter(f=>!f.opts)
+  .map(f=>String((DB.site||{})[f.k]||'').split('\n')[0].trim()).filter(Boolean).slice(0,2).join(' — ');
+
+function siteFieldHtml(x,v){
+  const name='site__'+x.k, cur=(v===undefined||v===null)?'':String(v);
+  if(x.opts) return `<label class="se-f"><span>${x.l}</span><select name="${name}">${x.opts.map(o=>`<option${o===(cur||x.opts[0])?' selected':''}>${o}</option>`).join('')}</select></label>`;
+  if(x.t==='textarea') return `<label class="se-f wide"><span>${x.l}</span><textarea name="${name}" rows="${x.rows||4}">${esc(cur)}</textarea></label>`;
+  return `<label class="se-f"><span>${x.l}</span><input name="${name}" type="text" value="${esc(cur)}"></label>`;
+}
+
+// البيانات اللي بتتبعت للمعاينة (الإعدادات والخدمات من الشيت + محتوى الموقع)
+function siteDraftPayload(site){
+  const st=DB.settings||{};
+  return {
+    type:'draft',
+    site:site||DB.site||{},
+    services:(DB.services||[]).filter(s=>s.name).map(s=>({name:String(s.name),price:Number(s.price)||0,duration:Number(s.duration)||60})),
+    config:{open:st.open||'10:00',close:st.close||'21:00'},
+    focus:siteEditing!==null?SITE_SECTIONS[siteEditing].key:null
+  };
+}
+function postToPreview(msg){
+  document.querySelectorAll('iframe[data-preview]').forEach(f=>{
+    try{ f.contentWindow&&f.contentWindow.postMessage(msg,location.origin); }catch(e){}
+  });
+}
+function formSiteDraft(form){
+  const out=Object.assign({},DB.site||{});
+  new FormData(form).forEach((v,n)=>{ if(n.startsWith('site__')) out[n.slice(6)]=v; });
+  return out;
+}
+
+// الشاشة الرئيسية للموقع: المعاينة الحية + قايمة الأقسام بعلامة القلم
+function renderSiteBuilder(){
+  if(siteEditing!==null)return;
+  const el=document.getElementById('v-site'); if(!el)return;
+  if(!document.getElementById('sbList')){
+    el.innerHTML=`<h2 class="page-title">الموقع الإلكتروني</h2>
+    <p class="page-sub">ده شكل الموقع بالظبط. اضغطي علامة القلم على أي جزء في المعاينة، أو من القايمة اللي تحت، عشان تفتحي صفحة التعديل بتاعته.</p>
+    <div class="toolbar"><button class="btn ghost" type="button" data-act="sitereload">تحديث المعاينة</button><a class="btn ghost" href="index.html" target="_blank" rel="noopener">فتح الموقع في تبويب جديد</a></div>
+    <div class="sb-layout"><div class="sb-frame"><iframe data-preview src="index.html?preview=1" title="معاينة الموقع"></iframe></div><div id="sbList"></div></div>`;
+  }
+  document.getElementById('sbList').innerHTML=SITE_SECTIONS.map((s,i)=>{
+    const shown=s.toggle?siteShown(s.gi):true;
+    return `<div class="sb-card"><div class="ic">${s.icon}</div><div class="tx"><b>${esc(s.title)}</b><small>${esc(siteSummary(s.gi)||s.desc)}</small></div>${s.toggle?`<span class="sb-tag${shown?'':' off'}">${shown?'ظاهر':'مخفي'}</span>`:''}<button class="sb-pen" type="button" data-act="sitedit" data-g="${i}" title="تعديل ${esc(s.title)}" aria-label="تعديل ${esc(s.title)}">${PEN_SVG}</button></div>`;
+  }).join('');
+}
+
+// صفحة التعديل الكاملة لقسم واحد، ومعاينته جنبه بتتحدث وهو بيتكتب
+function openSiteEditor(si){
+  const s=SITE_SECTIONS[si]; if(!s)return;
+  siteEditing=si; siteDraft=null;
+  const g=FORMS.site.groups[s.gi], site=DB.site||{};
+  document.getElementById('v-site').innerHTML=`
+  <div class="se-top"><button class="btn ghost" type="button" data-act="siteback">← رجوع لكل أقسام الموقع</button></div>
+  <h2 class="page-title">${s.icon} ${esc(s.title)}</h2>
+  <p class="page-sub">${esc(s.desc)}. التعديلات بتظهر في المعاينة على طول، والحفظ بيتم لما تضغطي «حفظ القسم».</p>
+  <div class="se-layout">
+    <form class="panel se-form" data-sitesec="${si}" autocomplete="off">
+      ${g.fields.map(x=>siteFieldHtml(x,site[x.k])).join('')}
+      <div class="se-actions"><button class="btn ghost" type="button" data-act="siteback">إلغاء</button><button class="btn" type="submit">حفظ القسم</button></div>
+    </form>
+    <aside class="se-side"><div class="se-pv-title">معاينة مباشرة</div><div class="sb-frame sm"><iframe data-preview src="index.html?preview=1" title="معاينة القسم"></iframe></div></aside>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function saveSiteSection(form,si){
+  const s=SITE_SECTIONS[si]; if(!s)return;
+  const fd=new FormData(form);
+  DB.site=DB.site||{};
+  FORMS.site.groups[s.gi].fields.forEach(x=>{ DB.site[x.k]=fd.get('site__'+x.k)??''; });
+  siteEditing=null; siteDraft=null;
+  commit('تم حفظ «'+s.title+'». الموقع هيتحدث خلال ثواني');
+}
+
+function handleSite(act,a){
+  if(act==='sitedit') openSiteEditor(+a.dataset.g);
+  else if(act==='siteback'){ siteEditing=null; siteDraft=null; renderSiteBuilder(); postToPreview(siteDraftPayload(null)); }
+  else if(act==='sitereload'){ const f=document.querySelector('iframe[data-preview]'); if(f) f.src=f.src; }
+}
+
+// رسايل من صفحة المعاينة (الموقع نفسه جوه الإطار)
+window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||!e.data||typeof e.data!=='object')return;
+  if(e.data.type==='ready') postToPreview(siteDraftPayload(siteDraft));
+  else if(e.data.type==='edit'){
+    const i=SITE_SECTIONS.findIndex(s=>s.key===e.data.section);
+    if(i>=0) openSiteEditor(i);
+  }
+});
+// أي كتابة في صفحة التعديل بتتبعت للمعاينة على طول (من غير ما تتحفظ)
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{
+  const f=e.target&&e.target.closest&&e.target.closest('form[data-sitesec]'); if(!f)return;
+  clearTimeout(siteDraftT);
+  siteDraftT=setTimeout(()=>{ siteDraft=formSiteDraft(f); postToPreview(siteDraftPayload(siteDraft)); },120);
+}));
+
+// ستايل الموقع (المعاينة وصفحات التعديل)
+document.head.insertAdjacentHTML('beforeend',`<style>
+.sb-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;align-items:start}
+.sb-frame{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(120,40,70,.08)}
+.sb-frame iframe{width:100%;height:74vh;border:0;display:block;background:#fff}
+.sb-frame.sm iframe{height:80vh}
+#sbList{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
+.sb-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.sb-card .ic{width:42px;height:42px;border-radius:12px;background:var(--pink-l);display:grid;place-items:center;font-size:20px;flex:none}
+.sb-card .tx{flex:1;min-width:0}
+.sb-card b{display:block;font-size:15px}
+.sb-card small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-tag{font-size:12px;padding:3px 10px;border-radius:20px;background:#eef7f2;color:var(--green);flex:none}
+.sb-tag.off{background:#f4eef1;color:var(--muted)}
+.sb-pen{width:40px;height:40px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(185,74,115,.3)}
+.sb-pen:hover{background:var(--pink-d)}
+.sb-pen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.se-top{margin-bottom:8px}
+.se-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.se-side{position:sticky;top:12px}
+.se-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.se-f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.se-f.wide{grid-column:1/-1}
+.se-actions{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.se-pv-title{font-weight:700;color:var(--pink-d);margin-bottom:8px}
+@media(max-width:900px){
+ .sb-layout,.se-layout{grid-template-columns:1fr}
+ .se-form{grid-template-columns:1fr}
+ .se-side,#sbList{position:static}
+ .sb-frame iframe,.sb-frame.sm iframe{height:62vh}
+}
+</style>`);
+
 /* ===== Build view skeletons ===== */
 const VIEWS=document.getElementById('views');
 Object.keys(SEC).forEach(id=>{
@@ -935,7 +1084,9 @@ function renderBooked(){
 }
 
 function renderForms(){
+ renderSiteBuilder();
  Object.keys(FORMS).forEach(k=>{
+  if(k==='site')return;
   const f=FORMS[k];
   const body=f.groups.map(gr=>`<h3 style="margin:14px 0 8px">${gr.t}</h3>`+gr.fields.map(x=>{
    const name=`${gr.g}__${x.k}`, v=(DB[gr.g]||{})[x.k]??'', req=f.optional?'':' required';
@@ -1335,6 +1486,7 @@ function commit(msg){dedupeClients();save();refreshAll();if(msg)toast(msg)}
 /* ===== Events ===== */
 document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
+ if(f.dataset.sitesec!==undefined){saveSiteSection(f,+f.dataset.sitesec);return}
  if(f.hasAttribute('data-action')){const fd=new FormData(f),fn=ACT;closeModal();fn(fd);return}
  if(f.hasAttribute('data-modal')){
   const s=SEC[ED.sec],fd=new FormData(f),data={};
@@ -1362,6 +1514,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]');if(!a)return;
  const act=a.dataset.act,sec=a.dataset.sec,id=a.dataset.id;
  if(act.startsWith('sc')){handleSC(act,a)}
+ else if(act.startsWith('site')){handleSite(act,a)}
  else if(act==='calday'){CAL.date=a.dataset.d;CAL.time=null;drawCal()}else if(act==='calslot'){CAL.time=a.dataset.t;drawCal()}else if(act==='calprev'||act==='calnext'){CAL.m+=act==='calnext'?1:-1;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}drawCal()}else if(act==='add')openForm(sec);
  else if(act==='edit')openForm(sec,DB[SEC[sec].key].find(r=>r.id===id));
  else if(act==='del'){DB[SEC[sec].key]=DB[SEC[sec].key].filter(r=>r.id!==id);commit('تم الحذف')}
