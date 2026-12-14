@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="author" content="RDOC">
+<meta name="copyright" content="RDOC">
+<script>
+// لو حصل خطأ في الصفحة، بيظهر هنا على الشاشة بدل ما تبقى بيضا
+(function () {
+  function show(msg) {
+    var d = document.getElementById('errbox');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'errbox';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;border:2px solid #c0392b;color:#7a1f1f;border-radius:12px;padding:12px;font:13px/1.6 monospace;direction:ltr;text-align:left;max-height:50vh;overflow:auto;box-shadow:0 4px 16px rgba(0,0,0,.2)';
+      (document.body || document.documentElement).appendChild(d);
+    }
+    d.textContent += msg + '\n';
+  }
+  window.addEventListener('error', function (e) {
+    show('JS error: ' + e.message + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    show('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+})();
+</script>
+<meta charset="UTF-8">
+
+<title>احجزي موعدك</title>
+<meta name="theme-color" content="#9c3a5f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--p:#b94a73;--pd:#9c3a5f;--pl:#fbe7ee;--ink:#2b1a22;--mut:#8a7480;--line:#f0e3e9;--bg:#fbf6f8;--grad:linear-gradient(135deg,#b94a73,#9c3a5f)}
+  *{box-sizing:border-box}
+  body{font-family:Tajawal,Tahoma,sans-serif;margin:0;background:radial-gradient(900px 420px at 50% -160px,#f5dce6,transparent),var(--bg);color:var(--ink);min-height:100vh;padding-bottom:40px}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px;display:grid;gap:14px}
+  .hero{position:relative;overflow:hidden;text-align:center;padding:46px 20px 36px;margin:0 -16px 6px;background:linear-gradient(160deg,#b94a73 0%,#9c3a5f 60%,#7e2d4d 100%);color:#fff;border-radius:0 0 34px 34px}
+  .hero:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08);left:-80px;top:-100px}
+  .hero:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06);right:-50px;bottom:-70px}
+  .hero-t{position:relative;font-size:32px;font-weight:800;letter-spacing:.2px}
+  .hero-s{position:relative;font-size:15px;opacity:.88;margin-top:6px}
+  h2{margin:0}
+  label{display:grid;gap:6px;font-size:14px;color:var(--mut);font-weight:700}
+  input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(185,74,115,.15)}
+  button{font-family:inherit;background:var(--grad);color:#fff;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(185,74,115,.25)}
+  button:disabled{opacity:.45;box-shadow:none}
+  button.ghost{background:#fff;color:var(--pd);border:1px solid var(--line);box-shadow:none}
+  .tabs{position:sticky;top:8px;z-index:10;display:flex;gap:4px;background:#fff;border:1px solid var(--line);padding:5px;border-radius:999px;box-shadow:0 8px 22px rgba(156,58,95,.10)}
+  .tab{flex:1;background:transparent;color:var(--mut);padding:10px 6px;font-size:14px;border-radius:999px;box-shadow:none;font-weight:700}
+  .tab.on{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(185,74,115,.35)}
+  .sec{display:grid;gap:14px}
+  .step{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;color:var(--pd);margin-top:10px}
+  .step span{width:30px;height:30px;border-radius:50%;background:var(--pl);display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+  .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px}
+  .calh b{color:var(--pd);font-size:16px}
+  .calh button{padding:8px 14px;background:var(--pl);color:var(--pd);box-shadow:none;border-radius:12px}
+  .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px}
+  .wd{font-size:12px;color:var(--mut);padding:4px 0;font-weight:700}
+  .cd{background:transparent;color:var(--ink);padding:9px 0;border-radius:12px;font-size:15px;box-shadow:none;display:grid;gap:2px;justify-items:center}
+  .cd small{font-size:10px;opacity:.75}
+  .cd.on{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(185,74,115,.3)}
+  .cd.off{color:#d2c3ca}
+  .cd:disabled{opacity:1}
+  .ttl{font-size:14px;color:var(--mut);font-weight:700}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .slot{background:#fff;color:var(--pd);border:1px solid var(--line);padding:12px 4px;border-radius:14px;font-size:15px;box-shadow:none;display:grid;gap:2px;justify-items:center}
+  .slot small{font-size:11px;opacity:.8}
+  .slot.on{background:var(--grad);color:#fff;border-color:transparent}
+  .prods{display:grid;gap:8px}
+  .prod{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);padding:12px 14px;border:1px solid var(--line);border-radius:16px;font-size:15px;cursor:pointer}
+  .prod input{width:20px;height:20px;margin:0;accent-color:var(--p)}
+  .prod small{margin-right:auto;color:var(--pd);font-weight:800}
+  .offers{display:grid;gap:16px}
+  .offer,.bitem{background:#fff;border:1px solid var(--line);border-radius:24px;padding:14px;display:grid;gap:10px;box-shadow:0 10px 28px rgba(156,58,95,.08);overflow:hidden}
+  .offer b{font-size:19px;color:var(--ink)}
+  .offer p,.bitem span{margin:0;font-size:14px;color:var(--mut)}
+  .offer small,.bitem small{color:var(--mut)}
+  .offer-img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block}
+  .ohead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .osave{background:#e6f6ee;color:#23744f;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px}
+  .oitems{list-style:none;display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin:0;padding-right:0}
+  .oitems li{display:flex;align-items:center;gap:8px;font-size:14px}
+  .oitems .nm{flex:1;min-width:0}
+  .oitems small{color:var(--mut);white-space:nowrap}
+  .tg{font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;font-weight:700}
+  .tg.s{background:var(--pl);color:var(--pd)}
+  .tg.p{background:#fff0de;color:#a6661f}
+  .oprice{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+  .oprice strong{font-size:26px;color:var(--pd);font-weight:800}
+  .oprice s{color:var(--mut);font-size:15px}
+  .banner{background:var(--pl);color:var(--pd);border-radius:16px;padding:12px;text-align:center;font-size:14px;font-weight:700;display:grid;gap:6px}
+  .banner .link{background:none;color:var(--pd);box-shadow:none;padding:0;text-decoration:underline;font-size:13px}
+  .msg{text-align:center;color:var(--pd);min-height:22px;font-weight:700}
+  #go{position:sticky;bottom:0;z-index:5;margin:8px -16px 0;width:calc(100% + 32px);border-radius:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));font-size:18px;box-shadow:0 -10px 24px rgba(156,58,95,.18)}
+#go:disabled{opacity:1;background:#d9a7b8;color:#fff;box-shadow:0 -10px 24px rgba(156,58,95,.10)}
+  @media(min-width:600px){.wrap{max-width:560px}}
+
+  /* ===== تجاوب: هاتف / تابلت / كمبيوتر ===== */
+  @media(min-width:720px){.wrap{max-width:780px}.offers{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.hero-t{font-size:36px}}
+  @media(min-width:1100px){.wrap{max-width:1100px}.offers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .cols{display:grid;gap:14px}
+  .info,.pick{display:grid;gap:14px;align-content:start}
+  @media(min-width:900px){.cols{grid-template-columns:1fr 1fr;gap:26px;align-items:start}.pick{position:sticky;top:86px}}
+  /* ===== حركة ناعمة ===== */
+  html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{transform:scale(.92)}to{transform:none}}
+  @keyframes shim{to{background-position:-200% 0}}
+  .sec{animation:fadeUp .35s cubic-bezier(.2,.7,.2,1)}
+  .tab{transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+  button{transition:transform .15s ease,box-shadow .2s ease,background .25s ease,opacity .2s ease}
+  button:active:not(:disabled){transform:scale(.96)}
+  input,select{transition:border-color .2s ease,box-shadow .2s ease}
+  .cd,.slot,.prod{transition:background .2s ease,color .2s ease,transform .2s ease}
+  .cd.on,.slot.on{animation:pop .25s ease}
+  .offer,.bitem{transition:transform .25s ease,box-shadow .25s ease}
+  @media(hover:hover){.offer:hover,.bitem:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(156,58,95,.14)}}
+  .skel{height:200px;border-radius:24px;background:linear-gradient(90deg,#f6eaf0 25%,#fdf6f9 50%,#f6eaf0 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.pimg{width:44px;height:44px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" style="font-size:14px;color:#9c3a5f;font-weight:700;text-decoration:none;padding-top:14px">→ الرئيسية</a>
+  <header class="hero"><div class="hero-t">احجزي موعدك</div><div class="hero-s">اختاري الخدمة والموعد اللي يناسبك</div></header>
+  <div class="tabs">
+    <button type="button" class="tab" data-tab="offers">العروض</button>
+    <button type="button" class="tab" data-tab="book">حجز معاد</button>
+    <button type="button" class="tab" data-tab="change">تغيير معاد</button>
+  </div>
+
+  <section id="pOffers" class="sec" style="display:none">
+    <div id="offersList" class="offers"><div class="skel"></div><div class="skel"></div></div>
+    <button type="button" class="ghost" id="goBook">احجزي معاد جديد</button>
+  </section>
+
+  <section id="pChange" class="sec" style="display:none">
+    <label>رقم الواتساب اللي حجزتي بيه<input id="cwa" inputmode="tel" autocomplete="tel"></label>
+    <button type="button" id="cfind">ابحثي عن حجزك</button>
+    <div class="msg" id="cmsg"></div>
+    <div id="myList" class="offers"></div>
+  </section>
+
+  <section id="pBook" class="sec" style="display:none">
+    <div id="editBanner" class="banner" style="display:none"></div>
+    <div id="offerTag" class="banner" style="display:none"></div>
+    <div class="cols"><div class="info">
+    <div class="step"><span>١</span>بياناتك</div>
+    <label>اسم العميلة<input id="client" autocomplete="name"></label>
+    <label>رقم الواتساب<input id="wa" inputmode="tel" autocomplete="tel"></label>
+    <div class="step"><span>٢</span>الخدمة والموظفة</div>
+    <label>الخدمة<select id="service"></select></label>
+    <label>الموظفة<select id="staff"><option value="">أي موظفة متاحة</option></select></label>
+    <div id="prodBox" style="display:none;gap:8px">
+      <div class="step"><span>٤</span>إضافات (اختياري)</div>
+      <div class="ttl">منتجات تحبين تشتريها معاكي (اختياري)</div>
+      <div id="prods" class="prods"></div>
+      <div class="ttl" id="ptotal"></div>
+    </div>
+
+    </div><div class="pick">
+    <div class="step"><span>٣</span>اختاري الموعد</div>
+    <div class="calh">
+      <button type="button" id="prev">السابق</button>
+      <b id="mtitle"></b>
+      <button type="button" id="next">التالي</button>
+    </div>
+    <div id="cal" class="cgrid"></div>
+    <div class="ttl" id="slotsTitle">اختاري يوماً من التقويم</div>
+    <div id="slots" class="slots"></div>
+
+    </div></div>
+    <button id="go" disabled>تأكيد الحجز</button>
+    <button type="button" id="cancelEdit" class="ghost" style="display:none">إلغاء التعديل</button>
+    <div id="msg" class="msg"></div>
+  </section>
+</div>
+<script src="config.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const DAYS = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const pad = n => String(n).padStart(2, '0');
+  const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ar = t => {
+    let [h, m] = t.split(':').map(Number);
+    const ap = h >= 12 ? 'م' : 'ص';
+    h = h % 12 || 12;
+    return h + ':' + pad(m) + ' ' + ap;
+  };
+
+  // ===== الاتصال بالـ API عن طريق JSONP =====
+  const API_TIMEOUT = 15000;
+  function api(params) {
+    return new Promise((resolve, reject) => {
+      if (!window.APP_CONFIG || !window.APP_CONFIG.API_URL) {
+        reject(new Error('رابط السيرفر مش متظبط في config.js'));
+        return;
+      }
+      const cb = 'cb_' + Math.random().toString(36).slice(2);
+      const s = document.createElement('script');
+      let timer = null;
+      const done = () => { clearTimeout(timer); window[cb] = () => {}; s.remove(); };
+      window[cb] = data => {
+        done();
+        if (data && data.error) reject(new Error(data.error));
+        else resolve(data);
+      };
+      s.onerror = () => {
+        done();
+        reject(new Error('تعذر الوصول للسيرفر، تأكدي من الإنترنت أو من إعدادات نشر السيرفر'));
+      };
+      timer = setTimeout(() => {
+        done();
+        reject(new Error('السيرفر اتأخر في الرد، جربي تاني بعد شوية'));
+      }, API_TIMEOUT);
+      const qs = new URLSearchParams();
+      Object.keys(params).forEach(k => {
+        if (params[k] !== undefined && params[k] !== null) qs.append(k, String(params[k]));
+      });
+      qs.append('callback', cb);
+      s.src = window.APP_CONFIG.API_URL + '?' + qs.toString();
+      document.head.appendChild(s);
+    });
+  }
+
+  let cur = { y: 0, m: 0 }, avail = {}, selDate = null, pick = null, list = [];
+  let prodList = [], offers = [], myItems = [];
+  let pickedOffer = '';    // اسم العرض اللي العميلة اختارته (لو اختارت)
+  let editing = null;      // الحجز اللي بيتعدل (لو فيه)
+  let pendingTime = null;  // الوقت الأصلي عشان يتحدد تلقائي وقت التعديل
+
+  // ===== التبويبات =====
+  const TAB_IDS = { offers: 'pOffers', book: 'pBook', change: 'pChange' };
+  function showTab(t) {
+    Object.keys(TAB_IDS).forEach(k => { $(TAB_IDS[k]).style.display = k === t ? 'grid' : 'none'; });
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  }
+  document.querySelectorAll('.tab').forEach(b => {
+    b.onclick = () => {
+      if (editing) exitEdit();
+      showTab(b.dataset.tab);
+    };
+  });
+  $('goBook').onclick = () => showTab('book');
+  showTab('offers');
+
+  // ===== المنتجات =====
+  function selProds() {
+    return [...$('prods').querySelectorAll('input:checked')].map(x => prodList[+x.value]);
+  }
+  function updTotal() {
+    const s = selProds();
+    const t = s.reduce((x, p) => x + (+p.price || 0), 0);
+    $('ptotal').textContent = s.length ? 'إجمالي المنتجات: ' + t.toLocaleString('en-US') + ' ج.م' : '';
+  }
+
+  // ===== العروض =====
+  function setOfferTag() {
+    const t = $('offerTag');
+    if (!t) return;
+    if (!pickedOffer) { t.style.display = 'none'; t.innerHTML = ''; return; }
+    t.style.display = '';
+    t.innerHTML = `حجز بعرض: <b>${escH(pickedOffer)}</b> <button type="button" class="link del" id="offerClear">إلغاء العرض</button>`;
+    $('offerClear').onclick = () => { pickedOffer = ''; setOfferTag(); };
+  }
+  function renderOffers() {
+    const fmtP = v => (+v || 0).toLocaleString('en-US') + ' ج.م';
+    $('offersList').innerHTML = offers.length
+      ? offers.map((o, i) => {
+          const items = o.items || [];
+          const hasDisc = items.length > 0 && (o.savings || 0) > 0;
+          const list = items.length
+            ? `<ul class="oitems">${items.map(it => `<li><span class="tg ${it.type === 'product' ? 'p' : 's'}">${it.type === 'product' ? 'منتج' : 'خدمة'}</span><span class="nm">${escH(it.name)}</span><small>${fmtP(it.price)}</small></li>`).join('')}</ul>`
+            : '';
+          const price = items.length
+            ? `<div class="oprice">${hasDisc ? `<s>${fmtP(o.original)}</s>` : ''}<strong>${fmtP(o.final)}</strong></div>`
+            : '';
+          const save = hasDisc
+            ? `<div class="osave">وفّري ${fmtP(o.savings)}${o.discountType === 'percent' ? ` (خصم ${escH(o.discount)}%)` : ''}</div>`
+            : '';
+          return `<div class="offer">${o.image ? `<img class="offer-img" src="${escH(o.image)}" alt="" loading="lazy">` : ''}<div class="ohead"><b>${escH(o.name)}</b>${save}</div>${o.desc ? `<p>${escH(o.desc)}</p>` : ''}${list}${price}${o.until ? `<small>ساري لحد ${escH(o.until)}</small>` : ''}<button type="button" class="ghost" data-oi="${i}">احجزي بالعرض ده</button></div>`;
+        }).join('')
+      : '<div class="msg">مفيش عروض دلوقتي</div>';
+    $('offersList').querySelectorAll('[data-oi]').forEach(b => {
+      b.onclick = () => {
+        const o = offers[+b.dataset.oi];
+        if (o.service && [...$('service').options].some(x => x.value === o.service)) $('service').value = o.service;
+        pickedOffer = o.name;
+        setOfferTag();
+        showTab('book');
+        loadMonth();
+      };
+    });
+  }
+
+  // ===== تحميل الإعدادات =====
+  // ===== تحميل الإعدادات: بنعرض آخر نسخة محفوظة فوراً، وبعدين بنحدّث من السيرفر =====
+  const CFG_KEY = 'beauty_cfg_v1';
+  function applyConfig(c, fresh) {
+    const svc = $('service').value, stf = $('staff').value;
+    $('service').innerHTML = '';
+    while ($('staff').length > 1) $('staff').remove(1);
+    c.services.forEach(s => $('service').add(new Option(s.name + (+s.price ? ' — ' + (+s.price).toLocaleString('en-US') + ' ج.م' : ''), s.name)));
+    c.staff.forEach(s => $('staff').add(new Option(s, s)));
+    if ([...$('service').options].some(o => o.value === svc)) $('service').value = svc;
+    if ([...$('staff').options].some(o => o.value === stf)) $('staff').value = stf;
+    prodList = c.products || [];
+    if (prodList.length) {
+      $('prodBox').style.display = 'grid';
+      if (!$('prods').innerHTML) {
+        $('prods').innerHTML = prodList.map((p, idx) => `<label class="prod"><input type="checkbox" value="${idx}">${p.image ? `<img class="pimg" src="${escH(p.image)}" alt="" loading="lazy">` : ''}<span>${escH(p.name)}</span><small>${(+p.price || 0).toLocaleString('en-US')} ج.م</small></label>`).join('');
+        $('prods').onchange = updTotal;
+      }
+    }
+    offers = c.offers || [];
+    renderOffers();
+    if (fresh && !cur.y) {
+      const t = c.today.split('-').map(Number);
+      cur = { y: t[0], m: t[1] };
+      selDate = c.today;
+      loadMonth();
+    }
+  }
+
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { cached = null; }
+  if (cached) applyConfig(cached, false);
+
+  api({ action: 'config' }).then(c => {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {}
+    applyConfig(c, true);
+  }).catch(e => {
+    if (!cached) { $('msg').textContent = e.message; $('mtitle').textContent = ''; }
+  });
+
+  $('service').onchange = () => {
+    // لو غيرت الخدمة لحاجة مش بتاعة العرض، العرض بيتلغي
+    const o = offers.find(x => x.name === pickedOffer);
+    if (o && o.service && o.service !== $('service').value) { pickedOffer = ''; setOfferTag(); }
+    loadMonth();
+  };
+  $('staff').onchange = loadMonth;
+  $('prev').onclick = () => { cur.m--; if (cur.m < 1) { cur.m = 12; cur.y--; } selDate = null; loadMonth(); };
+  $('next').onclick = () => { cur.m++; if (cur.m > 12) { cur.m = 1; cur.y++; } selDate = null; loadMonth(); };
+
+  $('cal').onclick = e => {
+    const b = e.target.closest('[data-d]');
+    if (!b || b.disabled) return;
+    selDate = b.dataset.d;
+    drawCal();
+    loadSlots();
+  };
+
+  function loadMonth() {
+    $('mtitle').textContent = MONTHS[cur.m - 1] + ' ' + cur.y;
+    $('cal').innerHTML = '<div class="ttl">جاري التحميل...</div>';
+    api({ action: 'month', y: cur.y, m: cur.m, service: $('service').value, staff: $('staff').value, exclude: editing ? editing.id : '' })
+      .then(r => {
+        avail = r.days;
+        const monthPrefix = cur.y + '-' + pad(cur.m);
+        if (!selDate || !selDate.startsWith(monthPrefix) || !avail[selDate]) {
+          const first = Object.keys(avail).find(d => avail[d] > 0);
+          selDate = first || null;
+        }
+        drawCal();
+        loadSlots();
+      })
+      .catch(e => { $('msg').textContent = e.message; });
+  }
+
+  function drawCal() {
+    const first = new Date(cur.y, cur.m - 1, 1).getDay();
+    const days = Object.keys(avail).length;
+    let h = DAYS.map(d => `<span class="wd">${d}</span>`).join('');
+    for (let i = 0; i < first; i++) h += '<span></span>';
+    for (let d = 1; d <= days; d++) {
+      const ds = `${cur.y}-${pad(cur.m)}-${pad(d)}`;
+      const n = avail[ds] || 0;
+      h += `<button type="button" class="cd${selDate === ds ? ' on' : ''}${n ? '' : ' off'}" data-d="${ds}" ${n ? '' : 'disabled'}>${d}${n ? '<small>' + n + ' فاضي</small>' : ''}</button>`;
+    }
+    $('cal').innerHTML = h;
+  }
+
+  function choose(i) {
+    document.querySelectorAll('#slots .slot').forEach((x, j) => x.classList.toggle('on', j === i));
+    pick = list[i];
+    $('go').disabled = false;
+  }
+
+  function loadSlots() {
+    pick = null;
+    $('go').disabled = true;
+    $('msg').textContent = '';
+    if (!selDate) {
+      $('slotsTitle').textContent = 'لا توجد أيام متاحة في هذا الشهر';
+      $('slots').innerHTML = '';
+      return;
+    }
+    $('slotsTitle').textContent = 'الأوقات المتاحة ليوم ' + selDate;
+    $('slots').innerHTML = 'جاري التحميل...';
+    api({ action: 'slots', date: selDate, service: $('service').value, staff: $('staff').value, exclude: editing ? editing.id : '' })
+      .then(r => {
+        list = r.slots;
+        $('slots').innerHTML = list.length
+          ? list.map((s, i) => `<button type="button" class="slot" data-i="${i}">${ar(s.time)}<small>${escH(s.staff)}</small></button>`).join('')
+          : '<div class="msg">لا توجد أوقات متاحة في هذا اليوم</div>';
+        $('slots').querySelectorAll('.slot').forEach(b => b.onclick = () => choose(+b.dataset.i));
+        if (pendingTime) {
+          const idx = list.findIndex(s => s.time === pendingTime);
+          pendingTime = null;
+          if (idx >= 0) choose(idx);
+        }
+      })
+      .catch(e => {
+        $('slots').innerHTML = '';
+        $('msg').textContent = e.message;
+      });
+  }
+
+  // ===== تغيير الموعد =====
+  $('cfind').onclick = () => {
+    const w = $('cwa').value.trim();
+    if (!w) { $('cmsg').textContent = 'اكتبي رقم الواتساب'; return; }
+    $('cmsg').textContent = 'جاري البحث...';
+    $('myList').innerHTML = '';
+    api({ action: 'myBookings', wa: w }).then(r => {
+      myItems = r.items || [];
+      $('cmsg').textContent = myItems.length ? '' : 'لا يوجد بيانات حجز على هذا الرقم';
+      $('myList').innerHTML = myItems.map((b, i) => `<div class="bitem"><b>${escH(b.service)}</b><span>${escH(b.date)} · ${ar(b.time)}</span><small>${escH(b.staff)}${b.products && b.products.length ? ' · منتجات: ' + escH(b.products.map(p => p.name).join('، ')) : ''}</small><button type="button" class="ghost" data-bi="${i}">تعديل الموعد</button></div>`).join('');
+      $('myList').querySelectorAll('[data-bi]').forEach(x => x.onclick = () => startEdit(myItems[+x.dataset.bi], w));
+    }).catch(e => { $('cmsg').textContent = e.message; });
+  };
+
+  function startEdit(b, phone) {
+    editing = { id: b.id, phone: phone, date: b.date };
+    pickedOffer = b.offer || '';
+    setOfferTag();
+    $('client').value = b.client;
+    $('wa').value = phone;
+    if ([...$('service').options].some(o => o.value === b.service)) $('service').value = b.service;
+    $('staff').value = [...$('staff').options].some(o => o.value === b.staff) ? b.staff : '';
+    const names = (b.products || []).map(p => p.name);
+    $('prods').querySelectorAll('input').forEach(x => { x.checked = names.includes(prodList[+x.value].name); });
+    updTotal();
+    $('editBanner').textContent = 'بتعدلي موعدك يوم ' + b.date + ' الساعة ' + ar(b.time);
+    $('editBanner').style.display = 'block';
+    $('cancelEdit').style.display = '';
+    $('go').textContent = 'تأكيد التعديل';
+    $('msg').textContent = '';
+    pendingTime = b.time;
+    const d = b.date.split('-').map(Number);
+    cur = { y: d[0], m: d[1] };
+    selDate = b.date;
+    showTab('book');
+    loadMonth();
+  }
+
+  function exitEdit() {
+    editing = null;
+    pendingTime = null;
+    pickedOffer = '';
+    setOfferTag();
+    $('editBanner').style.display = 'none';
+    $('cancelEdit').style.display = 'none';
+    $('go').textContent = 'تأكيد الحجز';
+    $('prods').querySelectorAll('input').forEach(x => { x.checked = false; });
+    updTotal();
+    $('client').value = '';
+    $('wa').value = '';
+    $('staff').value = '';
+    loadMonth();
+  }
+
+  $('cancelEdit').onclick = () => {
+    exitEdit();
+    showTab('change');
+  };
+
+  // ===== تأكيد الحجز أو التعديل =====
+  $('go').onclick = () => {
+    if (!pick) return;
+    const client = $('client').value.trim();
+    const wa = $('wa').value.trim();
+    if (!client || !wa) { $('msg').textContent = 'اكتبي الاسم ورقم الواتساب'; return; }
+    const data = {
+      client: client,
+      wa: wa,
+      service: $('service').value,
+      date: selDate,
+      time: pick.time,
+      staff: pick.staff,
+      offer: pickedOffer,
+      products: JSON.stringify(selProds().map(p => ({ name: p.name, price: +p.price || 0 })))
+    };
+    $('go').disabled = true;
+
+    if (editing) {
+      const phone = editing.phone;
+      api({ action: 'reschedule', id: editing.id, phone: phone, ...data })
+        .then(() => {
+          exitEdit();
+          showTab('change');
+          $('cwa').value = wa;
+          $('cfind').click();
+        })
+        .catch(e => {
+          $('msg').textContent = e.message;
+          $('go').disabled = false;
+        });
+      return;
+    }
+
+    api({ action: 'book', ...data })
+      .then(() => {
+        $('msg').textContent = 'تم الحجز بنجاح ✨';
+        setTimeout(() => { location.href = 'index.html'; }, 1500);
+        pickedOffer = '';
+        setOfferTag();
+        $('client').value = '';
+        $('wa').value = '';
+        $('prods').querySelectorAll('input').forEach(x => { x.checked = false; });
+        updTotal();
+        loadMonth();
+      })
+      .catch(e => {
+        $('msg').textContent = e.message;
+        $('go').disabled = false;
+      });
+  };
+</script>
+<div class="rdoc-credit" style="text-align:center;font-size:12px;color:#8a7480;padding:10px 12px 96px">حقوق الملكية © RDOC — جميع الحقوق محفوظة</div>
+</body>
+</html>
