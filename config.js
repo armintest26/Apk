@@ -3,7 +3,7 @@
 // وإعدادات النشر: Execute as: Me | Who has access: Anyone
 // أي تعديل في Code.gs لازم تعملي له Deploy جديد بـ "New version" والرابط ده يفضل نفسه
 window.APP_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbzsIEaYnMc1bdmmPWg2uCuXsm9v0TISuw9yxfvS_ZeW7qNw5jWme4jjsIQA-NISoq82Iw/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxcaIqzQS834d_k6CfVmNnBYR4udpP45V5Su118_aTAbS2wGq_yxgevSaOmfJQG7pIz6A/exec',
   POLL_SECONDS: 15   // كل كام ثانية صفحة الإدارة تشيك على حجوزات جديدة
 };
 
