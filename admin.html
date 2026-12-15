@@ -70,7 +70,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main::-webkit-scrollbar,.sideba
 @media(min-width:900px){
 .item.active{position:relative;background:var(--bg);color:var(--pink);font-weight:700;border-radius:0 14px 14px 0;margin-left:-18px;padding-left:30px}
 .item.active svg{stroke:var(--pink)}
-.item.active::before,.item.active::after{content:"";position:absolute;left:0;width:24px;height:24px;pointer-events:none}
+.item.active::before,.item.active::after{content:"";position:absolute;left:0;width:24px;height:24px;pointer-events:none;z-index:-1}
 .item.active::before{top:-24px;background:radial-gradient(circle at 100% 0,var(--pink) 24px,var(--bg) 24px)}
 .item.active::after{top:100%;background:radial-gradient(circle at 100% 100%,var(--pink) 24px,var(--bg) 24px)}
 }
