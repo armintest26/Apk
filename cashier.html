@@ -1735,7 +1735,7 @@ function startApp() {
 
 /* ===== تحديث البيانات والكود بدون ما الصفحة تتقفل ===== */
 // APP_BUILD لازم يتغير مع كل نسخة جديدة من الصفحة. لو اتغير في الملف على السيرفر، الصفحة بتعمل إعادة تحميل وتجيب الكود الجديد
-const APP_BUILD = '2026-12-15-1';
+const APP_BUILD = '2026-12-15-2';
 let refreshing = false;
 
 function pageUrl() { return new URL(location.pathname, location.href).href.split(/[?#]/)[0]; }
@@ -1972,7 +1972,7 @@ if ('serviceWorker' in navigator) {
   }
 
   // نسخة الكود اللي لوحة الإدارة متوقعاها. لازم تبقى نفس CODE_VERSION في Code.gs
-  const SERVER_VERSION = '2026-12-14-b';
+  const SERVER_VERSION = '2026-12-15-a';
   let lastPollErr = 0;
 
   window.startPolling = function () {
