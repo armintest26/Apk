@@ -80,6 +80,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main::-webkit-scrollbar,.sideba
 .sidebar .brand,.sidebar .nt,.sidebar nav .item:not(.active){margin-left:18px}
 .sidebar nav .item:not(.active){width:calc(100% - 18px)}
 .sidebar nav .item.active{margin-left:0;padding-left:30px}
+/* تبديل التبويبات فوري: من غير انتقال لون بيخلي الشريط يتمسح على الصفحة */
+.sidebar nav .item,.sidebar nav .item.active{transition:none}
 .bottom{display:none!important}
 #bottomMenu,#menuBtn,.menu-btn{display:none!important}
 }
