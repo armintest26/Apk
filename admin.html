@@ -63,6 +63,14 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
 .item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:12px;color:#fff;font-size:16px;text-align:right}
 .item:hover{background:rgba(255,255,255,.12)}
 .item.active{background:var(--pink-d)}
+/* التبويب المفتوح على الكمبيوتر: لون الصفحة، ملتصق بيها، وكيرف دائري 24px برّه الحدود */
+@media(min-width:900px){
+.item.active{position:relative;background:var(--bg);color:var(--pink);font-weight:700;border-radius:0 14px 14px 0;margin-left:-18px;padding-left:30px}
+.item.active svg{stroke:var(--pink)}
+.item.active::before,.item.active::after{content:"";position:absolute;left:0;width:24px;height:24px;pointer-events:none}
+.item.active::before{top:-24px;background:radial-gradient(circle at 100% 0,var(--pink) 24px,var(--bg) 24px)}
+.item.active::after{top:100%;background:radial-gradient(circle at 100% 100%,var(--pink) 24px,var(--bg) 24px)}
+}
 .item svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .badge{margin-inline-start:auto;background:#ff8fb0;border-radius:999px;font-size:12px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
 .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative}
@@ -1680,7 +1688,7 @@ document.addEventListener('click',e=>{
   else if(act==='readall'){DB.notes.forEach(n=>n.read=true);commit('تم')}
  else if(act==='clearnotes'){DB.notes=[];commit('تم المسح')}
  else if(act==='logoutdo'){
-  document.getElementById('v-logout').innerHTML=`<h2 class="page-title">تم تسجيل الخروج</h2><p class="page-sub">يمكنك العودة للوحة التحكم في أي وقت</p><button class="btn" data-go="home">العودة للرئيسية</button>`;
+  (function leave(){ if(syncing){ setTimeout(leave,300); return; } ADMIN_KEY=''; location.reload(); })();
  }
 });
 
