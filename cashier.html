@@ -293,24 +293,176 @@ button:active:not(:disabled){transform:scale(.96)}
 .toast{transition:opacity .3s ease,transform .3s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>
+#gate{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;box-sizing:border-box;font-family:Tajawal,Tahoma,sans-serif;overflow:hidden}
+#gate *{box-sizing:border-box}
+#gate .g-card{position:relative;width:100%;max-width:380px;display:grid;gap:14px;text-align:center;animation:gIn .5s cubic-bezier(.2,.8,.2,1)}
+#gate h2{margin:0;font-size:26px;font-weight:800}
+#gate .g-sub{margin:-6px 0 4px;font-size:14px}
+#gate input{width:100%;font-family:inherit;font-size:18px;text-align:center;outline:none;transition:box-shadow .2s,border-color .2s}
+#gate .g-btn{width:100%;font-family:inherit;font-size:17px;font-weight:700;border:0;cursor:pointer;transition:transform .15s,filter .2s}
+#gate .g-btn:active{transform:scale(.98)}
+#gate .g-msg{min-height:20px;font-size:14px}
+@keyframes gIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#gate .g-card{animation:none}}
+
+#gate{background:radial-gradient(circle at 90% 0,#ffe3d2 0,transparent 40%),radial-gradient(circle at 0 100%,#fbd3e0 0,transparent 45%),#fff8f4;color:#2b1a22}
+#gate .g-card{background:#fff;border-radius:30px;padding:26px 22px 22px;box-shadow:0 18px 50px rgba(185,74,115,.18);border:1px solid #f6e3ea}
+#gate .g-top{display:flex;justify-content:center}
+#gate .g-badge{background:#fbe7ee;color:#9c3a5f;font-weight:800;font-size:13px;padding:6px 14px;border-radius:999px}
+#gate h2{color:#2b1a22}
+#gate .g-sub{color:#8a7480}
+#gate input{padding:14px;border-radius:18px;border:2px solid #f0e3e9;background:#fdf6f9;color:#9c3a5f;font-size:26px;letter-spacing:10px;font-weight:800}
+#gate input::placeholder{letter-spacing:6px;color:#d7bfca;font-size:22px}
+#gate input:focus{border-color:#b94a73;box-shadow:0 0 0 4px rgba(185,74,115,.12)}
+#gate .g-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#gate .g-pad button{height:58px;border:0;border-radius:18px;background:#fbeef3;color:#9c3a5f;font:800 22px Tajawal,Tahoma,sans-serif;cursor:pointer;transition:background .15s,transform .1s}
+#gate .g-pad button:active{transform:scale(.95);background:#f6d6e2}
+#gate .g-pad button.fn{background:transparent;color:#8a7480;font-size:18px}
+#gate .g-btn{padding:15px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#c75a84,#9c3a5f);box-shadow:0 10px 22px rgba(156,58,95,.3)}
+#gate .g-msg{color:#e0527a}
+</style>
+<style id="responsive-layer">
+/* ===== طبقة الاستجابة لكل الشاشات ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip;max-width:100%}
+img,video,canvas,picture,iframe{max-width:100%;height:auto}
+svg:not([class]){max-width:100%}
+input,select,textarea,button{max-width:100%}
+.main,.wrap,.app>*,.cgrid>*,.grid>*{min-width:0}
+:focus-visible{outline:2px solid #b94a73;outline-offset:2px;border-radius:6px}
+.cgrid{gap:clamp(3px,.6vw,8px)}
+.cgrid>*{overflow:hidden}
+/* الجداول: بتتسحب أفقياً بدل ما تكسر الصفحة */
+@media(max-width:900px){
+  table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+}
+/* الأجهزة اللمس: مساحات ضغط مريحة */
+@media(pointer:coarse){
+  button,a.more,.item,.ib,.bottom button,select{min-height:44px}
+  .ib{min-width:44px}
+}
+/* الشاشات الصغيرة جداً (موبايل صغير) */
+@media(max-width:380px){
+  .main{padding-left:10px!important;padding-right:10px!important}
+  .page-title{font-size:20px!important}
+  .page-sub{font-size:13px}
+  .cgrid{gap:2px}
+  .stat{padding:12px!important}
+}
+/* الشاشات العريضة: المحتوى يفضل في نص الشاشة بعرض مريح */
+@media(min-width:1600px){
+  body{font-size:17px}
+  .main{max-width:1440px!important;margin-left:auto!important;margin-right:auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
 </head>
 <body class="cashier">
-<div id="gate" style="position:fixed;inset:0;background:var(--bg);z-index:999;display:grid;place-items:center;padding:20px">
-  <div style="background:#fff;border-radius:20px;padding:24px;max-width:340px;width:100%;display:grid;gap:12px;border:1px solid var(--line)">
-    <h2 style="color:var(--pink-d);text-align:center;margin:0">لوحة التحكم</h2>
-    <input id="gkey" type="password" inputmode="numeric" placeholder="مفتاح الإدارة" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;text-align:center">
-    <button id="gbtn" class="btn" style="width:100%;padding:12px">دخول</button>
-    <div id="gmsg" style="text-align:center;color:var(--red);min-height:20px;font-size:14px"></div>
+<div id="gate" class="gate-cash">
+  <div class="g-card">
+    <div class="g-top"><span class="g-badge">نقطة البيع</span></div>
+    <h2>أهلاً بيكي 👋</h2>
+    <p class="g-sub">ادخلي الرقم السري عشان تبدئي البيع</p>
+    <input id="gkey" type="password" inputmode="numeric" autocomplete="off" placeholder="• • • •">
+    <div class="g-pad">
+      <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button>
+      <button type="button" class="fn" data-c="1">مسح</button>
+      <button type="button" data-d="0">0</button>
+      <button type="button" class="fn" data-b="1">⌫</button>
+    </div>
+    <button id="gbtn" class="g-btn" type="button">دخول</button>
+    <button id="gbio" class="g-bio" type="button">🔐 دخول بالبصمة / الوجه</button>
+    <div id="gmsg" class="g-msg"></div>
   </div>
+  <script>
+  (function(){
+    var i=document.getElementById('gkey');
+    document.querySelectorAll('#gate .g-pad button').forEach(function(b){
+      b.addEventListener('click',function(){
+        if(b.hasAttribute('data-d')) i.value+=b.getAttribute('data-d');
+        else if(b.hasAttribute('data-c')) i.value='';
+        else if(b.hasAttribute('data-b')) i.value=i.value.slice(0,-1);
+      });
+    });
+  })();
+  </script>
 </div>
 
+<style>
+#gate .g-bio{display:none;width:100%;padding:13px;border-radius:18px;border:2px solid #e9c7d5;background:#fff;color:#9c3a5f;font:700 16px Tajawal,Tahoma,sans-serif;cursor:pointer}
+#gate .g-bio.on{display:block}
+#gate .g-offer{display:none;gap:10px;padding:12px;border-radius:18px;background:#fdf1f6;border:1px solid #f3d3e0;color:#9c3a5f;font-weight:700;font-size:14px}
+#gate .g-offer.on{display:grid}
+#gate .g-offer .row{display:flex;gap:8px}
+#gate .g-offer button{flex:1;padding:10px;border-radius:12px;border:0;font:700 14px Tajawal,Tahoma,sans-serif;cursor:pointer}
+#gate .g-offer .yes{background:#9c3a5f;color:#fff}
+#gate .g-offer .no{background:#fff;color:#8a7480;border:1px solid #f0e3e9}
+</style>
+<script>
+(function(){
+  var ROLE='cashier', STORE='rdoc_bio_'+ROLE;
+  var supported=!!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+  function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a.buffer}
+  function b64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+  function unb64(str){var s=atob(str),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
+  function saved(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch(e){return null}}
+  function msg(t){document.getElementById('gmsg').textContent=t}
+  async function enroll(key){
+    var cred=await navigator.credentials.create({publicKey:{
+      challenge:rnd(32),
+      rp:{name:'RDOC'},
+      user:{id:rnd(16),name:ROLE,displayName:ROLE},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+      timeout:60000}});
+    localStorage.setItem(STORE,JSON.stringify({id:b64(cred.rawId),key:key}));
+  }
+  async function bioLogin(){
+    var s=saved(); if(!s) return;
+    try{
+      await navigator.credentials.get({publicKey:{
+        challenge:rnd(32),
+        allowCredentials:[{type:'public-key',id:unb64(s.id)}],
+        userVerification:'required',timeout:60000}});
+      document.getElementById('gkey').value=s.key;
+      document.getElementById('gbtn').click();
+    }catch(e){ msg('ما اتعرفش على البصمة، جربي تاني أو ادخلي بالمفتاح'); }
+  }
+  // زرار الدخول بالبصمة يظهر بس لو الجهاز بيدعمها وفيه بصمة متسجلة
+  var bb=document.getElementById('gbio');
+  if(bb){
+    if(supported && saved()) bb.classList.add('on');
+    bb.addEventListener('click',bioLogin);
+  }
+  // بعد أول دخول ناجح نعرض عرض تفعيل البصمة، وده بيتم بضغطة من المستخدم
+  window.bioOffer=function(key){
+    return new Promise(function(resolve){
+      if(!supported || saved()){ resolve(); return; }
+      var card=document.querySelector('#gate .g-card');
+      var box=document.createElement('div');
+      box.className='g-offer on';
+      box.innerHTML='<div>تفعيل الدخول بالبصمة أو الوجه على الجهاز ده؟</div><div class="row"><button class="yes" type="button">تفعيل</button><button class="no" type="button">لاحقاً</button></div>';
+      card.appendChild(box);
+      box.querySelector('.no').onclick=function(){ resolve(); };
+      box.querySelector('.yes').onclick=async function(){
+        try{ await enroll(key); resolve(); }
+        catch(e){ msg('التفعيل ما نجحش، ممكن تحاولي تاني من بعدين'); resolve(); }
+      };
+    });
+  };
+})();
+</script>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo"><svg width="40" height="40" viewBox="0 0 60 60"><path d="M30 6c-9 0-16 8-16 18 0 9 5 14 8 20 2 4 1 8-2 10 9-1 14-7 15-14 1-6 0-10-1-14 4-2 8-6 8-12 0-4-5-8-12-8z" fill="#b94a73"/><circle cx="36" cy="22" r="5" fill="#f7b6cc"/><circle cx="26" cy="16" r="3" fill="#f7b6cc"/></svg></div>
       <div><div class="nm">BEAUTY CENTER</div><small>MANAGEMENT SYSTEM</small></div>
     </div>
-    <div class="nt">القائمة الرئيسية</div>
+    
     <nav id="navMain"></nav>
     <div class="nt" style="margin-top:8px">بيانات أساسية</div>
     <nav id="navBasic"></nav>
@@ -626,8 +778,20 @@ const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-
 const MAIN=[['home','الرئيسية','home'],['appointments','المواعيد','cal'],['booked','المنتجات المحجوزة','bag'],['clients','العملاء','users'],['services','الخدمات','scissors'],['offers','العروض','doc'],['products','المنتجات','bottle'],['staff','الموظفين','staff'],['sales','المبيعات','bag'],['expenses','المصروفات','doc'],['reports','التقارير','chart'],['site','الموقع الإلكتروني','doc'],['settings','الإعدادات','gear']];
 const BASIC=[['notifications','الإشعارات','bell'],['archive','الأرشيف','doc'],['logout','تسجيل الخروج','logout']];
 const navItem=([id,l,ic])=>`<button class="item" data-go="${id}"><svg viewBox="0 0 24 24">${ICON[ic]}</svg><span>${l}</span>${id==='notifications'?'<span class="badge nbadge" style="display:none"></span>':''}</button>`;
-document.getElementById('navMain').innerHTML=MAIN.map(navItem).join('');
-document.getElementById('navBasic').innerHTML=BASIC.map(navItem).join('');
+// تنظيف القائمة: مجموعات واضحة، والكاشير يشوف بس المبيعات والمواعيد وتسجيل الخروج
+const GROUPS=[
+  {label:'الرئيسية', ids:['home','appointments','clients','sales']},
+  {label:'المنتجات والخدمات', ids:['booked','services','offers','products']},
+  {label:'الإدارة', ids:['staff','expenses','reports','site','settings']}
+].map(g=>({label:g.label, items:MAIN.filter(x=>g.ids.includes(x[0]))}));
+const CASH_OK=['sales','appointments','logout'];
+const IS_CASH=document.body.classList.contains('cashier');
+const pickItems=arr=>IS_CASH?arr.filter(x=>CASH_OK.includes(x[0])):arr;
+document.getElementById('navMain').innerHTML=GROUPS.map(g=>{
+  const its=pickItems(g.items);
+  return its.length?`<div class="nt">${g.label}</div>`+its.map(navItem).join(''):'';
+}).join('');
+document.getElementById('navBasic').innerHTML=pickItems(BASIC).map(navItem).join('');
 
 /* ===== Section definitions (CRUD) ===== */
 const SEC={
@@ -1559,7 +1723,7 @@ function exportArchivePdf(){
   const w=window.open('','_blank');
   if(!w){toast('اسمحي بالنوافذ المنبثقة عشان نفتح ملف PDF');return}
   const body=rows.map(r=>`<tr><td>${esc(r.date||'')}</td><td>${esc(r.client||'')}</td><td>${esc(r.service||'')}</td><td>${esc(r.offer||'—')}</td><td>${esc(r.staff||'')}</td><td class="n">${fmt(r.amount)}</td></tr>`).join('');
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أرشيف المواعيد</title><style>
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>أرشيف المواعيد</title><style>
   @page{size:A4;margin:14mm}
   body{font-family:Tajawal,Tahoma,Arial,sans-serif;color:#2b1a22;margin:16px}
   h1{font-size:20px;margin:0 0 4px;color:#9c3a5f}
@@ -1923,6 +2087,7 @@ document.getElementById('gbtn').onclick = async () => {
       DB = structuredClone(EMPTY);
       snap = snapshotOf(DB);
     }
+    await window.bioOffer(k);
     document.getElementById('gate').remove();
     startApp();
   } catch (e) {

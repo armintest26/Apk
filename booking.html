@@ -125,6 +125,44 @@
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .pimg{width:44px;height:44px;object-fit:cover;border-radius:10px;flex:0 0 auto}
 </style>
+<style id="responsive-layer">
+/* ===== طبقة الاستجابة لكل الشاشات ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip;max-width:100%}
+img,video,canvas,picture,iframe{max-width:100%;height:auto}
+svg:not([class]){max-width:100%}
+input,select,textarea,button{max-width:100%}
+.main,.wrap,.app>*,.cgrid>*,.grid>*{min-width:0}
+:focus-visible{outline:2px solid #b94a73;outline-offset:2px;border-radius:6px}
+.cgrid{gap:clamp(3px,.6vw,8px)}
+.cgrid>*{overflow:hidden}
+/* الجداول: بتتسحب أفقياً بدل ما تكسر الصفحة */
+@media(max-width:900px){
+  table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+}
+/* الأجهزة اللمس: مساحات ضغط مريحة */
+@media(pointer:coarse){
+  button,a.more,.item,.ib,.bottom button,select{min-height:44px}
+  .ib{min-width:44px}
+}
+/* الشاشات الصغيرة جداً (موبايل صغير) */
+@media(max-width:380px){
+  .main{padding-left:10px!important;padding-right:10px!important}
+  .page-title{font-size:20px!important}
+  .page-sub{font-size:13px}
+  .cgrid{gap:2px}
+  .stat{padding:12px!important}
+}
+/* الشاشات العريضة: المحتوى يفضل في نص الشاشة بعرض مريح */
+@media(min-width:1600px){
+  body{font-size:17px}
+  .main{max-width:1440px!important;margin-left:auto!important;margin-right:auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
