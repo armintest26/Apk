@@ -28,11 +28,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:search" content="Arabic RTL beauty center management system with appointments, clients, services, products, staff, sales, expenses, reports and settings. Mobile-friendly pink design.">
 <title>نقطة البيع</title>
-<link rel="manifest" href="admin-manifest.json">
+<link rel="manifest" href="cashier-manifest.json">
 <meta name="theme-color" content="#b94a73">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="لوحة التحكم">
+<meta name="apple-mobile-web-app-title" content="نقطة البيع">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://script.google.com">
@@ -393,6 +393,12 @@ input,select,textarea,button{max-width:100%}
 #gate .gv-pad button[data-d="0"]{grid-column:2;grid-row:4}
 #gate .gv-pad .g-bio{grid-column:1;grid-row:4}
 #gate .gv-pad .k-back{grid-column:3;grid-row:4}
+</style>
+<style id="install-css">
+.gv-install{display:none;gap:8px;width:100%;margin-top:14px;justify-items:center}
+.gv-inst-btn{width:100%;padding:12px;border-radius:16px;border:1.5px solid #e9c7d5;background:#fff;color:#9c3a5f;font:700 15px Tajawal,Tahoma,sans-serif;cursor:pointer}
+.gv-inst-btn:hover{background:#fdf4f8}
+.gv-inst-tip{font-size:13px;color:#8a7480;text-align:center;line-height:1.6}
 </style>
 </head>
 <body class="cashier">
@@ -2298,5 +2304,32 @@ if ('serviceWorker' in navigator) {
 </script>
 
 <div class="rdoc-credit" style="text-align:center;font-size:12px;color:#8a7480;padding:10px 12px 96px">حقوق الملكية © RDOC — جميع الحقوق محفوظة</div>
+<script>
+(function(){
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+  if(standalone) return;
+  var card=document.querySelector('#gate .gv-card'); if(!card) return;
+  var box=document.createElement('div'); box.className='gv-install';
+  box.innerHTML='<button type="button" class="gv-inst-btn">📲 تثبيت التطبيق على الهاتف</button><div class="gv-inst-tip"></div>';
+  card.appendChild(box);
+  var btn=box.querySelector('.gv-inst-btn'), tip=box.querySelector('.gv-inst-tip');
+  var deferred=null;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e; box.style.display='grid'; tip.textContent='';
+  });
+  if(ios){
+    box.style.display='grid';
+    tip.textContent='من Safari اضغطي زر المشاركة ثم "إضافة إلى الشاشة الرئيسية"';
+    btn.style.display='none';
+  }
+  btn.onclick=async function(){
+    if(!deferred) return;
+    deferred.prompt();
+    try{ await deferred.userChoice; }catch(e){}
+    deferred=null; box.style.display='none';
+  };
+})();
+</script>
 </body>
 </html>
