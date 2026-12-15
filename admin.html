@@ -621,7 +621,7 @@ const SEC={
   cols:[{k:'name',l:'الاسم',sn:1},{k:'role',l:'الوظيفة'},{k:'phone',l:'الهاتف'},{k:'status',l:'الحالة',f:r=>tag(r.status)}]},
  sales:{one:'عملية بيع',title:'المبيعات',sub:'فواتير البيع',key:'sales',
   fields:[{k:'date',l:'التاريخ',t:'date'},{k:'client',l:'العميلة',t:'sel',src:'clients'},{k:'amount',l:'المبلغ (ج.م)',t:'number'}],
-  cols:[{k:'client',l:'العميلة',sn:1},{k:'date',l:'التاريخ'},{k:'amount',l:'المبلغ',f:r=>money(r.amount)}],
+  cols:[{k:'client',l:'العميلة',sn:1},{k:'date',l:'التاريخ'},{k:'items',l:'المنتجات',f:r=>esc((Array.isArray(r.items)?r.items:[]).map(i=>i.name+' ×'+i.qty).join('، ')||'—')},{k:'amount',l:'المبلغ',f:r=>money(r.amount)}],
   total:rows=>`إجمالي المبيعات المعروضة: ${money(sum(rows))} ج.م`},
  expenses:{one:'مصروف',title:'المصروفات',sub:'مصروفات المركز',key:'expenses',
   fields:[{k:'date',l:'التاريخ',t:'date'},{k:'item',l:'البند'},{k:'cat',l:'النوع',t:'sel',opts:['إيجار','كهرباء ومياه','مرتبات','منتجات ومستلزمات','تسويق','أخرى']},{k:'amount',l:'المبلغ (ج.م)',t:'number'}],
@@ -843,6 +843,146 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 }
 </style>`);
 
+/* ===== نقطة البيع: بيع المنتجات من منيو داخل تبويب المبيعات ===== */
+let POS={cart:[],client:'',q:''};
+const posStock=name=>{const p=DB.products.find(x=>x.name===name);return p?(+p.qty||0):0};
+const posCartTotal=()=>POS.cart.reduce((x,i)=>x+i.price*i.qty,0);
+
+function renderPOS(){
+  const el=document.getElementById('v-sales'); if(!el)return;
+  if(!document.getElementById('posBox')){
+    const ps=el.querySelector('.page-sub');
+    if(ps)ps.insertAdjacentHTML('afterend','<div id="posBox"></div>');
+    else el.insertAdjacentHTML('afterbegin','<div id="posBox"></div>');
+  }
+  const box=document.getElementById('posBox');
+  const cartHtml=POS.cart.length?POS.cart.map((i,k)=>`<div class="pos-line">
+      <div class="pos-ln"><b>${esc(i.name)}</b><small>${money(i.price)} ج.م</small></div>
+      <div class="pos-qty"><button type="button" data-act="posdec" data-i="${k}" aria-label="تقليل">−</button><span>${i.qty}</span><button type="button" data-act="posinc" data-i="${k}" aria-label="زيادة">+</button></div>
+      <div class="pos-sub">${money(i.price*i.qty)}</div></div>`).join('')
+    :'<div class="pos-empty">الفاتورة فاضية، اضغطي على منتج عشان تضيفيه</div>';
+  box.innerHTML=`<div class="pos">
+    <div class="pos-menu">
+      <input class="pos-search" type="search" placeholder="ابحثي عن منتج..." value="${esc(POS.q)}" data-posq>
+      <div class="pos-grid" id="posGrid"></div>
+    </div>
+    <aside class="pos-cart">
+      <h3>الفاتورة الحالية</h3>
+      <label class="pos-f"><span>العميلة (اختياري)</span>
+        <input list="posClients" value="${esc(POS.client)}" data-posclient placeholder="اكتبي أو اختاري">
+        <datalist id="posClients">${DB.clients.filter(c=>c.name).map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
+      </label>
+      <div class="pos-lines">${cartHtml}</div>
+      <div class="pos-total"><span>الإجمالي</span><b>${money(posCartTotal())} ج.م</b></div>
+      <div class="pos-actions">
+        <button type="button" class="btn ghost" data-act="posclear" ${POS.cart.length?'':'disabled'}>مسح</button>
+        <button type="button" class="btn" data-act="poscheckout" ${POS.cart.length?'':'disabled'}>تسجيل البيع</button>
+      </div>
+    </aside>
+  </div>`;
+  renderPosGrid();
+}
+
+// المنيو بيتحدّث لوحده مع البحث من غير ما يقفل خانة الكتابة
+function renderPosGrid(){
+  const grid=document.getElementById('posGrid'); if(!grid)return;
+  const q=POS.q.trim().toLowerCase();
+  const prods=DB.products.filter(p=>p.name&&(!q||String(p.name).toLowerCase().includes(q)));
+  grid.innerHTML=prods.length?prods.map(p=>{
+    const inCart=(POS.cart.find(i=>i.name===p.name)||{}).qty||0;
+    const left=(+p.qty||0)-inCart, out=left<=0;
+    return `<button type="button" class="pos-item${out?' out':''}" data-act="posadd" data-n="${esc(p.name)}"${out?' disabled':''}>
+      <div class="pos-img">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'🧴'}</div>
+      <b>${esc(p.name)}</b><span class="pos-pr">${money(p.price)} ج.م</span>
+      <small>${out?'نفد من المخزون':'متاح: '+left}</small></button>`;
+  }).join(''):'<div class="empty">مفيش منتجات مطابقة</div>';
+}
+
+function posAdd(name){
+  const p=DB.products.find(x=>x.name===name); if(!p)return;
+  const line=POS.cart.find(i=>i.name===name), have=line?line.qty:0;
+  if(have+1>posStock(name)){ toast('مفيش كمية كافية من '+name); return }
+  if(line) line.qty++; else POS.cart.push({name:name,price:+p.price||0,qty:1});
+  renderPOS();
+}
+
+function posChg(k,d){
+  const line=POS.cart[k]; if(!line)return;
+  if(d>0&&line.qty+1>posStock(line.name)){ toast('مفيش كمية كافية من '+line.name); return }
+  line.qty+=d;
+  if(line.qty<=0) POS.cart.splice(k,1);
+  renderPOS();
+}
+
+function posCheckout(){
+  if(!POS.cart.length)return;
+  for(const i of POS.cart){
+    if(i.qty>posStock(i.name)){ toast('الكمية مش متاحة في المخزون: '+i.name); return }
+  }
+  POS.cart.forEach(i=>{
+    const p=DB.products.find(x=>x.name===i.name);
+    if(p) p.qty=Math.max(0,(+p.qty||0)-i.qty);
+  });
+  DB.sales.push({
+    id:uid(), date:today(),
+    client:(POS.client||'').trim()||'بيع مباشر',
+    amount:posCartTotal(),
+    items:POS.cart.map(i=>({name:i.name,price:i.price,qty:i.qty}))
+  });
+  const out=POS.cart.filter(i=>posStock(i.name)===0).map(i=>i.name);
+  POS.cart=[]; POS.client='';
+  commit('تم تسجيل البيع');
+  if(out.length) setTimeout(()=>toast('نفد من المخزون: '+out.join('، ')),2500);
+}
+
+function handlePOS(act,a){
+  if(act==='posadd') posAdd(a.dataset.n);
+  else if(act==='posinc') posChg(+a.dataset.i,1);
+  else if(act==='posdec') posChg(+a.dataset.i,-1);
+  else if(act==='posclear'){ POS.cart=[]; POS.client=''; renderPOS(); }
+  else if(act==='poscheckout') posCheckout();
+}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(!t||!t.matches)return;
+  if(t.matches('[data-posq]')){ POS.q=t.value; renderPosGrid(); }
+  else if(t.matches('[data-posclient]')){ POS.client=t.value; }
+});
+
+/* ===== ستايل نقطة البيع ===== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin:10px 0 18px}
+.pos-menu{min-width:0}
+.pos-search{margin-bottom:10px}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.pos-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;transition:transform .12s,border-color .12s}
+.pos-item:not(:disabled):hover{transform:translateY(-2px);border-color:var(--pink)}
+.pos-item:disabled{opacity:.45;cursor:not-allowed}
+.pos-img{width:76px;height:76px;border-radius:12px;background:var(--pink-l);display:grid;place-items:center;font-size:30px;overflow:hidden}
+.pos-img img{width:100%;height:100%;object-fit:cover}
+.pos-pr{color:var(--pink-d);font-weight:700;font-size:14px}
+.pos-item small{color:var(--muted);font-size:12px}
+.pos-cart{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;position:sticky;top:12px}
+.pos-cart h3{margin-bottom:10px}
+.pos-f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);margin-bottom:10px}
+.pos-lines{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto;margin-bottom:10px}
+.pos-line{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.pos-ln b{display:block;font-size:14px}
+.pos-ln small{color:var(--muted)}
+.pos-qty{display:flex;align-items:center;gap:6px}
+.pos-qty button{width:28px;height:28px;border-radius:50%;background:var(--pink-l);color:var(--pink-d);font-weight:700}
+.pos-qty span{min-width:20px;text-align:center}
+.pos-sub{font-weight:700;min-width:56px;text-align:left}
+.pos-empty{color:var(--muted);font-size:14px;text-align:center;padding:16px 0}
+.pos-total{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pos-total b{color:var(--pink-d);font-size:20px}
+.pos-actions{display:flex;gap:8px}
+.pos-actions .btn{flex:1}
+.pos-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:900px){.pos{grid-template-columns:1fr}.pos-cart{position:static}}
+</style>`);
+
 /* ===== Build view skeletons ===== */
 const VIEWS=document.getElementById('views');
 Object.keys(SEC).forEach(id=>{
@@ -859,6 +999,7 @@ const topSvc=()=>DB.services.map(s=>({n:s.name,c:live().filter(a=>a.service===s.
 
 function renderSection(id){
  const s=SEC[id],el=document.getElementById('v-'+id);
+ if(id==='sales')renderPOS();
  const q=el.querySelector('.q').value.trim().toLowerCase();
  const f=el.querySelector('.f')?.value||'';
  let rows=DB[s.key].filter(r=>(!f||r.status===f)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
@@ -1515,6 +1656,7 @@ document.addEventListener('click',e=>{
  const act=a.dataset.act,sec=a.dataset.sec,id=a.dataset.id;
  if(act.startsWith('sc')){handleSC(act,a)}
  else if(act.startsWith('site')){handleSite(act,a)}
+ else if(act.startsWith('pos')){handlePOS(act,a)}
  else if(act==='calday'){CAL.date=a.dataset.d;CAL.time=null;drawCal()}else if(act==='calslot'){CAL.time=a.dataset.t;drawCal()}else if(act==='calprev'||act==='calnext'){CAL.m+=act==='calnext'?1:-1;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}drawCal()}else if(act==='add')openForm(sec);
  else if(act==='edit')openForm(sec,DB[SEC[sec].key].find(r=>r.id===id));
  else if(act==='del'){DB[SEC[sec].key]=DB[SEC[sec].key].filter(r=>r.id!==id);commit('تم الحذف')}
