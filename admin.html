@@ -1855,6 +1855,13 @@ document.getElementById('gbtn').onclick = async () => {
   if (!k) { msg.textContent = 'اكتبي المفتاح'; return; }
   msg.textContent = 'جاري التحميل...';
   try {
+    // نتأكد إن المفتاح ده للإدارة مش للكاشيرة قبل ما نحمّل أي بيانات
+    const s = await jsonp({ action: 'status', key: k });
+    if (s.role !== 'admin') {
+      msg.textContent = 'ده مفتاح الكاشيرة، جاري فتح صفحة الكاشير...';
+      setTimeout(() => { location.replace('cashier.html'); }, 1200);
+      return;
+    }
     const r = await jsonp({ action: 'loadAll', key: k });
     ADMIN_KEY = k;
     const { next, any } = buildDB(r.tabs || {});
