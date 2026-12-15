@@ -442,15 +442,42 @@ input,select,textarea,button{max-width:100%}
   window.bioOffer=function(key){
     return new Promise(function(resolve){
       if(!supported || saved()){ resolve(); return; }
-      var card=document.querySelector('#gate .g-card');
-      var box=document.createElement('div');
-      box.className='g-offer on';
-      box.innerHTML='<div>تفعيل الدخول بالبصمة أو الوجه على الجهاز ده؟</div><div class="row"><button class="yes" type="button">تفعيل</button><button class="no" type="button">لاحقاً</button></div>';
-      card.appendChild(box);
-      box.querySelector('.no').onclick=function(){ resolve(); };
-      box.querySelector('.yes').onclick=async function(){
-        try{ await enroll(key); resolve(); }
-        catch(e){ msg('التفعيل ما نجحش، ممكن تحاولي تاني من بعدين'); resolve(); }
+      if(!document.getElementById('bio-ov-style')){
+        var st=document.createElement('style'); st.id='bio-ov-style';
+        st.textContent='.bio-ov{position:fixed;inset:0;z-index:1000;background:rgba(20,8,14,.6);display:grid;place-items:center;padding:20px;font-family:Tajawal,Tahoma,sans-serif;animation:bioIn .25s ease}'+
+          '.bio-box{background:#fff;border-radius:24px;padding:26px 22px;max-width:360px;width:100%;text-align:center;color:#2b1a22;box-shadow:0 20px 50px rgba(0,0,0,.3);display:grid;gap:12px}'+
+          '.bio-ic{font-size:40px}'+
+          '.bio-box h3{margin:0;font-size:20px;color:#9c3a5f}'+
+          '.bio-box p{margin:0;color:#8a7480;font-size:14px;line-height:1.6}'+
+          '.bio-yes{padding:14px;border:0;border-radius:16px;background:linear-gradient(135deg,#c75a84,#9c3a5f);color:#fff;font:700 17px Tajawal,Tahoma,sans-serif;cursor:pointer}'+
+          '.bio-yes:disabled{opacity:.6;cursor:default}'+
+          '.bio-err{min-height:18px;color:#e0527a;font-size:14px}'+
+          '@keyframes bioIn{from{opacity:0}to{opacity:1}}';
+        document.head.appendChild(st);
+      }
+      // نافذة ثابتة: مفيش إغلاق بالضغط بره أو بزرار الإلغاء، والشاشة مش هتكمل غير بعد التفعيل
+      var ov=document.createElement('div');
+      ov.className='bio-ov';
+      ov.innerHTML='<div class="bio-box" role="dialog" aria-modal="true" aria-labelledby="bioTitle">'+
+        '<div class="bio-ic">🔐</div>'+
+        '<h3 id="bioTitle">تفعيل الدخول بالبصمة</h3>'+
+        '<p>لازم تفعّلي البصمة أو الوجه على الجهاز ده عشان تكملي.</p>'+
+        '<button class="bio-yes" type="button">تفعيل الآن</button>'+
+        '<div class="bio-err"></div>'+
+        '</div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); } });
+      var btn=ov.querySelector('.bio-yes'), err=ov.querySelector('.bio-err');
+      btn.onclick=async function(){
+        btn.disabled=true; err.textContent='';
+        try{
+          await enroll(key);
+          ov.remove();
+          resolve();
+        }catch(e){
+          btn.disabled=false;
+          err.textContent='التفعيل ما نجحش، جربي تاني';
+        }
       };
     });
   };
