@@ -49,15 +49,16 @@ button{cursor:pointer;border:0;background:none}
 svg{display:block}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
 .app{display:flex;min-height:100vh}
-.sidebar{position:fixed;top:0;right:0;left:auto;height:100vh;height:100svh;width:260px;background:var(--pink);color:#fff;padding:14px 14px;overflow-y:auto;z-index:50;transform:translateX(100%);transition:transform .25s}
+.sidebar{position:fixed;top:0;right:0;left:auto;height:100vh;height:100svh;width:260px;background:var(--pink);color:#fff;padding:14px 14px;overflow-y:auto;overscroll-behavior:contain;z-index:50;transform:translateX(100%);transition:transform .25s}
 .sidebar.open{transform:none}
 /* إخفاء شرائط الاسكرول (التمرير بالعجلة واللمس لسه شغال) */
 html,body,.main,.sidebar{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,.main::-webkit-scrollbar,.sidebar::-webkit-scrollbar{display:none;width:0;height:0}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;display:none}
+body.menu-open{overflow:hidden}
 .overlay.show{display:block}
 .main{flex:1;min-width:0;padding:12px 14px}
-@media(min-width:900px){.sidebar{position:sticky;top:0;transform:none;height:100vh;flex:0 0 260px;padding:24px 18px}.main{padding:20px 28px}.menu-btn{display:none}.overlay{display:none!important}.bottom{display:none}body{padding-bottom:0}}
+@media(min-width:900px){.sidebar{position:fixed;top:0;right:0;left:auto;transform:none;height:100vh;width:260px;padding:24px 18px}.main{margin-right:260px;padding:20px 28px}.menu-btn{display:none}.overlay{display:none!important}.bottom{display:none}body{padding-bottom:0}}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 6px 18px}
 .logo{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:0 0 auto}
 .brand .nm{font-weight:800;font-size:15px;direction:ltr}
@@ -1738,8 +1739,8 @@ function go(id){
   closeMenu();window.scrollTo({top:0,behavior:'smooth'});
 }
 const sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
-function openMenu(){sidebar.classList.add('open');overlay.classList.add('show')}
-function closeMenu(){sidebar.classList.remove('open');overlay.classList.remove('show')}
+function openMenu(){sidebar.classList.add('open');overlay.classList.add('show');document.body.classList.add('menu-open')}
+function closeMenu(){sidebar.classList.remove('open');overlay.classList.remove('show');document.body.classList.remove('menu-open')}
 overlay.onclick=closeMenu;
 const gs=document.getElementById('gsBox'),stog=document.getElementById('stog');
 function syncSearch(){const small=window.innerWidth<=560;stog.style.display=small?'grid':'none';gs.style.display=small?'':'flex';if(!small)gs.classList.remove('on')}
