@@ -855,9 +855,9 @@ const navItem=([id,l,ic])=>`<button class="item" data-go="${id}"><svg viewBox="0
 // تنظيف القائمة: مجموعات واضحة، والكاشير يشوف بس المبيعات والمواعيد وتسجيل الخروج
 const GROUPS=[
   {label:'الرئيسية', ids:['home','appointments','clients','sales']},
-  {label:'المنتجات والخدمات', ids:['booked','services','offers','products']},
-  {label:'الإدارة', ids:['staff','expenses','reports','site','settings']}
-].map(g=>({label:g.label, items:MAIN.filter(x=>g.ids.includes(x[0]))}));
+  {label:'المنتجات والخدمات', ids:['booked','services','offers','products'], tab:'g-products', icon:'bag'},
+  {label:'الإدارة', ids:['staff','expenses','reports','site','settings'], tab:'g-admin', icon:'gear'}
+].map(g=>({label:g.label, items:g.tab?[[g.tab,g.label,g.icon]]:MAIN.filter(x=>g.ids.includes(x[0]))}));
 const CASH_OK=['sales','appointments','logout'];
 const IS_CASH=document.body.classList.contains('cashier');
 const pickItems=arr=>IS_CASH?arr.filter(x=>CASH_OK.includes(x[0])):arr;
@@ -1266,6 +1266,31 @@ Object.keys(SEC).forEach(id=>{
 });
 ['reports','settings','notifications','logout','archive','booked','site'].forEach(id=>VIEWS.insertAdjacentHTML('beforeend',`<section class="view" id="v-${id}"></section>`));
 document.getElementById('v-logout').innerHTML=`<h2 class="page-title">تسجيل الخروج</h2><p class="page-sub">هل أنتِ متأكدة من تسجيل الخروج؟</p><button class="btn" data-act="logoutdo">تأكيد تسجيل الخروج</button>`;
+
+/* ===== مجموعات التبويبات: كل مجموعة تبقى تبويب واحد فيه تبويبات فرعية ===== */
+const TAB_GROUPS={
+  'g-products':{title:'المنتجات والخدمات', subs:['booked','services','offers','products']},
+  'g-admin':{title:'الإدارة', subs:['staff','expenses','reports','site','settings']}
+};
+const GSUB={};
+(function buildGroups(){
+  const st=document.createElement('style'); st.id='subtabs-css';
+  st.textContent='.subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}'+
+    '.subtabs::-webkit-scrollbar{display:none}'+
+    '.subtab{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font:700 14px Tajawal,Tahoma,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}'+
+    '.subtab:hover{color:var(--pink-d)}'+
+    '.subtab.active{background:var(--pink-d);border-color:var(--pink-d);color:#fff;box-shadow:0 6px 16px rgba(156,58,95,.25)}';
+  document.head.appendChild(st);
+  Object.entries(TAB_GROUPS).forEach(([gid,g])=>{
+    const sec=document.createElement('section');
+    sec.className='view'; sec.id='v-'+gid;
+    sec.innerHTML='<h2 class="page-title">'+g.title+'</h2><nav class="subtabs" role="tablist">'+
+      g.subs.map(s=>'<button type="button" class="subtab" role="tab" data-go="'+s+'" data-sub="'+s+'">'+MAIN.find(x=>x[0]===s)[1]+'</button>').join('')+
+      '</nav>';
+    VIEWS.appendChild(sec);
+    g.subs.forEach(s=>{const el=document.getElementById('v-'+s); if(el) sec.appendChild(el);});
+  });
+})();
 
 /* ===== Renderers ===== */
 const topSvc=()=>DB.services.map(s=>({n:s.name,c:live().filter(a=>a.service===s.name).length})).sort((a,b)=>b.c-a.c);
@@ -1970,10 +1995,18 @@ document.getElementById('gsearch').addEventListener('input',e=>{
 
 /* ===== Navigation ===== */
 function go(id){
- if(!document.getElementById('v-'+id))id='home';
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+id));
- document.querySelectorAll('.item[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
- document.querySelectorAll('.bottom [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+ if(document.body.classList.contains('cashier')&&!['sales','appointments','logout'].includes(id))id='sales';
+ let grp=null, sub=id;
+ if(TAB_GROUPS[id]){ grp=id; sub=GSUB[id]||TAB_GROUPS[id].subs[0]; }
+ else { grp=Object.keys(TAB_GROUPS).find(g=>TAB_GROUPS[g].subs.includes(id))||null; }
+ if(!document.getElementById('v-'+sub)){ grp=null; sub='home'; }
+ if(grp) GSUB[grp]=sub;
+ const show=new Set(['v-'+(grp||sub)]); if(grp) show.add('v-'+sub);
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',show.has(v.id)));
+ const navKey=grp||sub;
+ document.querySelectorAll('.item[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===navKey));
+ document.querySelectorAll('.bottom [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===navKey));
+ document.querySelectorAll('.subtab').forEach(b=>b.classList.toggle('active',!!grp&&b.dataset.sub===sub&&b.closest('.view')?.id==='v-'+grp));
   closeMenu();window.scrollTo({top:0,behavior:'smooth'});
 }
 const sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
