@@ -1722,7 +1722,7 @@ function startApp() {
 
 /* ===== تحديث البيانات والكود بدون ما الصفحة تتقفل ===== */
 // APP_BUILD لازم يتغير مع كل نسخة جديدة من الصفحة. لو اتغير في الملف على السيرفر، الصفحة بتعمل إعادة تحميل وتجيب الكود الجديد
-const APP_BUILD = '2026-12-14-1';
+const APP_BUILD = '2026-12-15-1';
 let refreshing = false;
 
 function pageUrl() { return new URL('admin.html', location.href).href.split(/[?#]/)[0]; }
@@ -1750,10 +1750,10 @@ async function refreshData() {
   refreshAll();
 }
 
-async function manualRefresh() {
+async function manualRefresh(fromPull) {
   if (!ADMIN_KEY || refreshing) return;
   refreshing = true;
-  toast('جاري التحديث...');
+  if (!fromPull) toast('جاري التحديث...');
   try {
     if (await hasNewBuild()) {
       location.replace(pageUrl() + '?v=' + Date.now());
@@ -1769,12 +1769,18 @@ async function manualRefresh() {
 }
 
 // لما ترجعي للتطبيق بعد ما يتقفل، يحدّث لوحده بصمت
+let lastBuildCheck = 0;
+async function buildCheckDue() {
+  if (Date.now() - lastBuildCheck < 300000) return false;
+  lastBuildCheck = Date.now();
+  return hasNewBuild();
+}
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !ADMIN_KEY || refreshing) return;
   if (modal.classList.contains('show')) return;
   refreshing = true;
   try {
-    if (await hasNewBuild()) { location.replace(pageUrl() + '?v=' + Date.now()); return; }
+    if (await buildCheckDue()) { location.replace(pageUrl() + '?v=' + Date.now()); return; }
     await refreshData();
   } catch (e) { /* بنتجاهل، الزرار متاح لو محتاجة */ }
   finally { refreshing = false; }
@@ -1832,8 +1838,10 @@ document.addEventListener('touchend', () => {
     ptr.classList.add('spin');
     ptr.querySelector('span').textContent = 'جاري التحديث...';
     mainEl.style.transition = 'transform .25s';
-    pullStyle(50);
-    Promise.resolve(manualRefresh()).finally(pullReset);
+    pullStyle(56);
+    ptr.style.transform = 'translate(-50%,0)';
+    ptr.style.opacity = '1';
+    Promise.resolve(manualRefresh(true)).finally(pullReset);
   } else {
     pullReset();
   }
